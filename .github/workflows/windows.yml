@@ -1,0 +1,44 @@
+name: Build Windows x64
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install LLVM, CMake and Ninja
+        shell: pwsh
+        run: |
+          winget install --id LLVM.LLVM -e --accept-source-agreements --accept-package-agreements --silent
+          winget install --id Kitware.CMake -e --accept-source-agreements --accept-package-agreements --silent
+          winget install --id Ninja-build.Ninja -e --accept-source-agreements --accept-package-agreements --silent
+
+      - name: Build Dino Block Stacker
+        shell: pwsh
+        run: |
+          $env:Path = "C:\Program Files\LLVM\bin;C:\Program Files\CMake\bin;$env:Path"
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\BUILD_DINO_PC.ps1
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: DinoBlockStacker-Windows-x64
+          path: |
+            out\DinoBlockStackerPC\Windows-x64\*.zip
+            out\DinoBlockStackerPC\Windows-x64\DinoBlockStacker.exe
+            out\DinoBlockStackerPC\Windows-x64\SDL3.dll
+            out\DinoBlockStackerPC\Windows-x64\*checksum*
+            out\DinoBlockStackerPC\Windows-x64\*.log
+          if-no-files-found: warn
