@@ -47,14 +47,14 @@ static int partyLoad(const uint8_t*rom,unsigned bytes){
   if(frame==2425&&ta_vs_start_seed(s,party.seed))return TA_VS_CONFLICT;
   for(unsigned p=0;p<2;p++){unsigned buttons=frame<2425?ta_vs_setup_options(frame,p,party.speed,ownCharacter):0;for(unsigned b=0;b<12;b++)snes_setButtonState(s,p+1,b,(buttons>>b)&1);}
   s->ppu->noPixels=frame+1<TA_VS_OPTIONS_SETUP_FRAMES;snes_runFrame(s);snes_setSamples(s,audio,800);
-  uint32_t now=GetTickCount();if((uint32_t)(now-drawn)>80){caption("PREPARATE PARA LA FIESTA","PREPARING YOUR BOARD",true);drawn=now;}
+  uint32_t now=GetTickCount();if((uint32_t)(now-drawn)>80){caption("PREPARATE PARA LA PARTIDA","PREPARANDO TU TABLERO",true);drawn=now;}
  }
  s->ppu->noPixels=false;
  if(word(s->ram,0x2a8)!=2||s->ppu->mode!=2||word(s->ram,0x2ac)!=party.speed||word(s->ram,0x2ae)!=party.speed||word(s->ram,0x2ba)!=ta_vs_character_stage(ownCharacter))return TA_VS_CONFLICT;
  ta_vs_local_init(&game,s,NULL,party.seed);game.sendContext=&party;game.selectTarget=ta_vs_party_target;game.sendAttack=ta_vs_party_attack_to;game.receiveAttacks=partyReceiveAttacks;
- while(!partyLinksReady()){int r=partyPump();if(r)return r;if(party.phase==3||party.phase==0)return TA_VS_CONFLICT;uint16_t pads[2];TA_Input_Poll(pads);if((pads[0]&12)==12)return TA_VS_CONFLICT;caption("PREPARATE PARA LA FIESTA","CONECTANDO A TODOS LOS JUGADORES",true);}
+ while(!partyLinksReady()){int r=partyPump();if(r)return r;if(party.phase==3||party.phase==0)return TA_VS_CONFLICT;uint16_t pads[2];TA_Input_Poll(pads);if((pads[0]&12)==12)return TA_VS_CONFLICT;caption("PREPARATE PARA LA PARTIDA","CONECTANDO A TODOS LOS JUGADORES",true);}
  party.flags|=2;party.requestSent=0;
- while(party.phase==1){int r=partyPump();if(r)return r;uint16_t pads[2];TA_Input_Poll(pads);if((pads[0]&12)==12)return TA_VS_CONFLICT;caption("PREPARATE PARA LA FIESTA","WAITING FOR ALL BOARDS",true);}
+ while(party.phase==1){int r=partyPump();if(r)return r;uint16_t pads[2];TA_Input_Poll(pads);if((pads[0]&12)==12)return TA_VS_CONFLICT;caption("PREPARATE PARA LA PARTIDA","ESPERANDO TODOS LOS TABLEROS",true);}
  if(party.phase!=2)return TA_VS_CONFLICT;ta_vs_local_bind(&game);return 0;
 }
 static bool partyDisplayUpdate(unsigned&state,unsigned&target){
