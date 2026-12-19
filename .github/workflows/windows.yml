@@ -83,7 +83,7 @@ jobs:
             $manifestToEmbed = $fixed
           }
 
-          & mt.exe -nologo -manifest:"$manifestToEmbed" -outputresource:"$exe;#1"
+          & mt.exe -nologo -manifest "$manifestToEmbed" -outputresource:"$exe;#1"
           if ($LASTEXITCODE -ne 0) {
             throw "mt.exe falló al incrustar el manifiesto (exit code $LASTEXITCODE)."
           }
