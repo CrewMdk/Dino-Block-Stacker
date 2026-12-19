@@ -173,7 +173,7 @@ static void runParty(const uint8_t*rom,unsigned bytes,uint32_t joinRoom=0,int ho
   unsigned pressed=menuRead(&pad);if(pressed&0x100){int status=0;bool leave=accountConfirmLeave("¿SALIR DE ESTE GRUPO O ESPERAR EN LA FILA?",partyLobbyConfirmTick,&status);menuBegin(&pad);if(status<0){error=status;break;}if(leave)break;continue;}
   XNADDR address;memset(&address,0,sizeof address);DWORD flags=XNetGetTitleXnAddr(&address);
   if(!networkReady&&(flags&(XNET_GET_XNADDR_STATIC|XNET_GET_XNADDR_DHCP|XNET_GET_XNADDR_AUTO|XNET_GET_XNADDR_PPPOE))&&address.ina.s_addr){networkReady=true;party.lastServer=GetTickCount();}
-  if(!networkReady){if((uint32_t)(GetTickCount()-networkOpened)>30000u){error=-10060;break;}accountFrame("PARTY ONLINE","GETTING NETWORK ADDRESS");accountFooter("B ATRAS",NULL);continue;}
+  if(!networkReady){if((uint32_t)(GetTickCount()-networkOpened)>30000u){error=-10060;break;}accountFrame("PARTIDA EN LINEA","GETTING NETWORK ADDRESS");accountFooter("B ATRAS",NULL);continue;}
   if((error=partyPump())!=0){
    if(error==-10060&&!party.haveCookie&&!automaticAttempted&&(flags&XNET_GET_XNADDR_STATIC)){
     automaticAttempted=true;ta_vs_udp_close(&partyTransport);error=ta_vs_udp_open_dhcp(&partyTransport,0);if(error)break;
@@ -207,14 +207,14 @@ static void runParty(const uint8_t*rom,unsigned bytes,uint32_t joinRoom=0,int ho
   /* A queued public join/create owns the connection until it completes.
      A during the handshake must not replace it with the default AUTO row. */
   if(!party.room&&party.request){
-   accountFrame("PARTY ONLINE",party.request==TA_PARTY_JOIN?"JOINING PUBLIC ROOM":"CREATING PUBLIC ROOM");
-   accountFooter("B CANCELAR",party.haveCookie?"WAITING FOR ROOM":"CONNECTING TO PARTY RELAY");continue;
+   accountFrame("PARTIDA EN LINEA",party.request==TA_PARTY_JOIN?"JOINING PUBLIC ROOM":"CREATING PUBLIC ROOM");
+   accountFooter("B CANCELAR",party.haveCookie?"ESPERANDO SALA":"CONNECTING TO PARTY RELAY");continue;
   }
-  accountFrame("PARTY ONLINE",party.room?(party.ranked?"PARTIDA CLASIFICATORIA - CUENTAS VERIFICADAS":"CASUAL - 3 CUENTAS VERIFICADAS PARA CLASIFICAR"):"3-4 CUENTAS VERIFICADAS OBTIENEN RANGOS DE GRUPO");
+  accountFrame("PARTIDA EN LINEA",party.room?(party.ranked?"PARTIDA CLASIFICATORIA - CUENTAS VERIFICADAS":"CASUAL - 3 CUENTAS VERIFICADAS PARA CLASIFICAR"):"3-4 CUENTAS VERIFICADAS OBTIENEN RANGOS DE GRUPO");
   if(!party.room){unsigned total=party.roomCount+3;choice=menuMove(choice,total,pressed);
    if(pressed&1){if(choice==0||choice==1)ta_vs_party_host(&party,sharedSpeed,choice);else if(choice==total-1)break;else ta_vs_party_join(&party,party.rooms[choice-2].id);}
    unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<total;row++){unsigned i=first+row;char label[64];
-    if(i<2)strcpy(label,i?"HOST MANUAL TARGET":"HOST AUTO TARGET");else if(i==total-1)strcpy(label,"BACK");else{TaPartyRoom*r=party.rooms+i-2;snprintf(label,sizeof label,"%06lu %s %u/4 %s",(unsigned long)r->id,r->name,(unsigned)r->count,r->mode?"MANUAL TARGET":"AUTO TARGET");}menuRow(160+row*36,label,choice==i,2);}
+    if(i<2)strcpy(label,i?"ANFITRION OBJETIVO MANUAL":"ANFITRION OBJETIVO AUTOMÁTICO");else if(i==total-1)strcpy(label,"BACK");else{TaPartyRoom*r=party.rooms+i-2;snprintf(label,sizeof label,"%06lu %s %u/4 %s",(unsigned long)r->id,r->name,(unsigned)r->count,r->mode?"OBJETIVO MANUAL":"OBJETIVO AUTOMÁTICO");}menuRow(160+row*36,label,choice==i,2);}
    accountFooter("D-PAD MOVER  A SELECCIONAR  B ATRAS",party.haveCookie?"RELAY CONNECTED":"CONNECTING TO PARTY RELAY");
   }else{
    partySpeedInput(pressed);if(ta_lobby_ready_pressed(pressed)){party.flags^=1u;party.requestSent=0;}
