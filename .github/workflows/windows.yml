@@ -67,16 +67,34 @@ jobs:
           Get-Content $raw
 
           $repoManifest = "pc_port\dino.manifest"
+          $manifestToEmbed = $null
+
           if (Test-Path $repoManifest) {
             Write-Host "Re-embedding clean $repoManifest into $exe..."
-            & mt.exe -nologo -updateresource:"$exe;#1" -manifest:"$repoManifest"
+            $manifestToEmbed = $repoManifest
           } else {
             $xml = Get-Content $raw -Raw
-            $fixedXml = $xml -replace 'ms_asmv1:', '' -replace '<ms_asmv1:trustInfo[^>]*>', '<trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">' -replace '</ms_asmv1:trustInfo>', '</trustInfo>' -replace '<ms_asmv1:security>', '<security>' -replace '</ms_asmv1:security>', '</security>' -replace '<ms_asmv1:requestedPrivileges>', '<requestedPrivileges>' -replace '</ms_asmv1:requestedPrivileges>', '</requestedPrivileges>' -replace '<requestedExecutionLevel(?![^>]*\blevel=)', '<requestedExecutionLevel level="asInvoker"'
+            $fixedXml = $xml `
+              -replace '\s+xmlns:ms_asmv1="[^"]*"', '' `
+              -replace 'ms_asmv1:', '' `
+              -replace '<requestedExecutionLevel(?![^>]*\blevel=)', '<requestedExecutionLevel level="asInvoker"'
             $fixed = Join-Path $dir "fixed.manifest"
             [System.IO.File]::WriteAllText($fixed, $fixedXml, [System.Text.UTF8Encoding]::new($false))
-            & mt.exe -nologo -updateresource:"$exe;#1" -manifest:"$fixed"
+            $manifestToEmbed = $fixed
           }
+
+          & mt.exe -nologo -manifest:"$manifestToEmbed" -outputresource:"$exe;#1"
+          if ($LASTEXITCODE -ne 0) {
+            throw "mt.exe falló al incrustar el manifiesto (exit code $LASTEXITCODE)."
+          }
+
+          # Verificar que el manifiesto se incrustó correctamente y limpiar temporales
+          $verify = Join-Path $env:TEMP "verify.manifest"
+          & mt.exe -nologo -inputresource:"$exe;#1" -out:"$verify"
+          if (Test-Path $verify) {
+            Select-String -Path $verify -Pattern "requestedExecutionLevel|ms_asmv1"
+          }
+          Remove-Item -Path $raw, (Join-Path $dir "fixed.manifest") -ErrorAction SilentlyContinue
 
           # Actualizar el ZIP generado por BUILD_DINO_PC.ps1 para que no lleve el .exe anterior
           $zip = Get-ChildItem -Path $pkgDir -Filter "*.zip" | Select-Object -First 1
