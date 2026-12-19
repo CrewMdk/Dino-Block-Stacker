@@ -96,27 +96,11 @@ jobs:
           }
           Remove-Item -Path $raw, (Join-Path $dir "fixed.manifest") -ErrorAction SilentlyContinue
 
-          # Actualizar el ZIP generado por BUILD_DINO_PC.ps1 para que no lleve el .exe anterior
-          $zip = Get-ChildItem -Path $pkgDir -Filter "*.zip" | Select-Object -First 1
-          if ($zip) {
-            Write-Host "Updating $($zip.FullName) with patched DinoBlockStacker.exe..."
-            $stage = Join-Path $env:TEMP "dino_zip_patch"
-            Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
-            Expand-Archive -LiteralPath $zip.FullName -DestinationPath $stage -Force
-            Copy-Item -LiteralPath $exe -Destination (Join-Path $stage "DinoBlockStacker.exe") -Force
-            Remove-Item -LiteralPath $zip.FullName -Force
-            Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip.FullName -Force
-            Copy-Item -LiteralPath $zip.FullName -Destination (Join-Path $dir $zip.Name) -Force
-          }
-
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
           name: DinoBlockStacker-Windows-x64
           path: |
-            out\DinoBlockStackerPC\Windows-x64\*.zip
             out\DinoBlockStackerPC\Windows-x64\DinoBlockStacker.exe
             out\DinoBlockStackerPC\Windows-x64\SDL3.dll
-            out\DinoBlockStackerPC\Windows-x64\*checksum*
-            out\DinoBlockStackerPC\Windows-x64\*.log
           if-no-files-found: warn
