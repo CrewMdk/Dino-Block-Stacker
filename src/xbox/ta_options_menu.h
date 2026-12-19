@@ -16,13 +16,13 @@ static void optionsChip(int x,int y,unsigned block,uint32_t color,unsigned size=
  for(unsigned yy=0;yy<5;yy++)for(unsigned xx=0;xx<5;xx++)if(marks[block][yy]&(1u<<(4-xx)))accountRect(left+xx*scale,top+yy*scale,scale,scale,0x00212b3c);
 }
 static void optionsVolumeMenu(){
- static const char*labels[]={"MAESTRO","MUSICA DE MENU Y RESULTADOS","AUDIO DEL JUEGO"};unsigned choice=0;TaMenuPad pad;menuBegin(&pad);
+ static const char*labels[]={"MAESTRO","MUSICA DE MENU/RESULTADOS","AUDIO DEL JUEGO"};unsigned choice=0;TaMenuPad pad;menuBegin(&pad);
  for(;;){unsigned pressed=menuRead(&pad);if(pressed&0x100)return;choice=menuMove(choice,5,pressed);
   if(choice<3&&(pressed&(1u|0xc0u))){int value=(int)TA_Options_Get(choice)+(pressed&0x40?-5:5);if(value<0)value=0;if(value>100)value=100;TA_Options_Set(choice,(unsigned)value);optionsCommit();}
   else if(pressed&1){if(choice==3){TA_Options_ResetVolume();optionsCommit();}else if(choice==4)return;}
   accountFrame("OPCIONES DE VOLUMEN","IZQUIERDA/DERECHA O TOCA -/+ PARA AJUSTAR");
   for(unsigned i=0;i<3;i++){unsigned y=164+i*53;char text[64];snprintf(text,sizeof text,"%u%%",TA_Options_Get(i));menuRow(y,labels[i],choice==i,2);ta_menu_text(screen,280,y,text,uiText,2);optionsAdjustRegion(i,y,choice);accountRect(58,y+21,260,4,0x00212b3c);accountRect(58,y+21,TA_Options_Get(i)*260/100,4,0x0067b8e8);}
-  menuRow(329,"RESTAURAR VALORES PREDETERMINADOS",choice==3,2);menuRow(367,"ATRAS",choice==4,2);
+  menuRow(329,"RESTABLECER VALORES PREDETERMINADOS",choice==3,2);menuRow(367,"ATRAS",choice==4,2);
   accountFooter("A AUMENTAR  B ATRAS",optionsSaveStatus());
  }
 }
@@ -35,7 +35,7 @@ static void optionsEditColors(){
   char sub[80];snprintf(sub,sizeof sub,"%s - %s",TA_Options_SchemeName(scheme),picked<0?"ELIGE DOS PANELES PARA INTERCAMBIAR":"SELECCIONA EL OTRO PANEL");accountFrame("EDITAR COLORES DEL PANEL",sub);
   unsigned first=choice>5?choice-5:0;
   for(unsigned row=0;row<6&&first+row<10;row++){unsigned i=first+row,y=161+row*37;char label[72];
-   if(i<6)snprintf(label,sizeof label,"%s%s",picked==(int)i?"> ":"",shapes[i]);else strcpy(label,i==6?"ROTAR COLORES A LA IZQUIERDA":i==7?"ROTAR COLORES A LA DERECHA":i==8?"REINICIAR ESQUEMA":"ATRAS");
+   if(i<6)snprintf(label,sizeof label,"%s%s",picked==(int)i?"> ":"",shapes[i]);else strcpy(label,i==6?"ROTAR COLORES A LA IZQUIERDA":i==7?"ROTAR COLORES A LA DERECHA":i==8?"RESTABLECER ESQUEMA":"ATRAS");
    menuRow(y,i<6?"":label,i==choice,2);if(i<6){ta_vs_lan_text_box(screen,58,y,230,14,label,i==choice?uiGold:uiText,2);optionsChip(302,y-3,i,TA_Options_PreviewColor(scheme,i),26);optionsAdjustRegion(row,y,choice-first);}
   }
   accountFooter("A ELEGIR / CAMBIAR  B ATRAS",optionsSaved?"DESPLAZA PARA GIRAR / REINICIAR":optionsSaveStatus());
@@ -45,7 +45,7 @@ static void optionsColorMenu(){
  unsigned choice=TA_Options_Get(TA_OPT_SCHEME);TaMenuPad pad;menuBegin(&pad);
  for(;;){unsigned pressed=menuRead(&pad);if(pressed&0x100)return;choice=menuMove(choice,8,pressed);
   if(pressed&1){if(choice<6){TA_Options_Set(TA_OPT_SCHEME,choice);optionsCommit();}else if(choice==6){optionsEditColors();menuBegin(&pad);}else return;}
-  accountFrame("COLORES PERSONALIZADOS PARA BLOQUES","ELIGE UN AJUSTE PREESTABLECIDO O REASIGNA SUS COLORES");unsigned first=choice>5?choice-5:0;
+  accountFrame("COLORES PARA BLOQUES","ELIGE UN AJUSTE PREESTABLECIDO O REASIGNA SUS COLORES");unsigned first=choice>5?choice-5:0;
   for(unsigned row=0;row<6&&first+row<8;row++){unsigned i=first+row,y=161+row*37;char label[64];
    if(i<6)snprintf(label,sizeof label,"%s%s",TA_Options_Get(TA_OPT_SCHEME)==i?"* ":"",TA_Options_SchemeName(i));else strcpy(label,i==6?"EDITAR ESQUEMA ACTIVO":"ATRAS");menuRow(y,label,i==choice,2);
    if(i<6)for(unsigned b=0;b<6;b++)optionsChip(302+b*27,y-3,b,TA_Options_PreviewColor(i,b));
@@ -73,7 +73,7 @@ static void optionsFullscreenMenu(){
    else if(choice==1){TA_Options_Set(TA_OPT_WINDOW_SIZE,(TA_Options_Get(TA_OPT_WINDOW_SIZE)+(pressed&0x40?3:1))%4);TA_PC_ApplyDisplayOptions(1);optionsCommit();}
    else if(pressed&1){if(choice==2){TA_Options_Set(TA_OPT_FULLSCREEN,0);TA_Options_Set(TA_OPT_WINDOW_SIZE,0);TA_PC_ApplyDisplayOptions(1);optionsCommit();}else return;}}
   accountFrame("OPCIONES DE PANTALLA","CONFIGURACION DE PANTALLA - F11 PARA CAMBIAR EL MODO");char label[80];snprintf(label,sizeof label,"MODO: %s",TA_Options_Get(TA_OPT_FULLSCREEN)?"PANTALLA COMPLETA":"VENTANA");menuRow(172,label,choice==0,2);
-  snprintf(label,sizeof label,"TAMANO DE VENTANA: %s",sizes[TA_Options_Get(TA_OPT_WINDOW_SIZE)]);menuRow(225,label,choice==1,2);menuRow(298,"RESTAURAR VALORES PREDETERMINADOS",choice==2,2);menuRow(358,"ATRAS",choice==3,2);accountFooter("A CAMBIAR  B ATRAS",optionsSaveStatus());
+  snprintf(label,sizeof label,"TAMANO DE VENTANA: %s",sizes[TA_Options_Get(TA_OPT_WINDOW_SIZE)]);menuRow(225,label,choice==1,2);menuRow(298,"RESTABLECER VALORES PREDETERMINADOS",choice==2,2);menuRow(358,"ATRAS",choice==3,2);accountFooter("A CAMBIAR  B ATRAS",optionsSaveStatus());
  }
 }
 #endif
@@ -82,7 +82,7 @@ static void accountOptionsMenu(){
 #if defined(TA_PC)
  "PANTALLA","GRAFICOS",
 #endif
- "VOLUMEN","COLORES PERSONALIZADOS PARA BLOQUES","ATRAS"};
+ "VOLUMEN","COLORES PARA BLOQUES","ATRAS"};
  const unsigned count=sizeof items/sizeof items[0];unsigned choice=0;TaMenuPad pad;menuBegin(&pad);
  for(;;){unsigned pressed=menuRead(&pad);if(pressed&0x100)return;choice=menuMove(choice,count,pressed);if(pressed&1){
   if(choice==count-1)return;if(choice==0)accountControlsMenu();
