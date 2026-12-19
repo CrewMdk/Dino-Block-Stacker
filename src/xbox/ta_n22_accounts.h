@@ -383,26 +383,26 @@ static int accountBrowseRooms(void){
    }else if(i<count){const TaPartyRoom*r=publicPartyDirectory.rooms+i-legacyCount;
     snprintf(text,sizeof text,"2-4P %s  %.8s",r->mode?"OBJETIVO MANUAL":"OBJETIVO AUTOMATICO",r->name);ta_menu_text(screen,48,(int)y,text,i==choice?uiGold:uiText,2);
     snprintf(text,sizeof text,"%06lu VELOCIDAD %u %u/4 %s",(unsigned long)r->id,(unsigned)r->speed,(unsigned)r->count,r->count>=4?"LLENA":r->phase?"JUGANDO":"EN LA LOBBY");ta_menu_text(screen,48,(int)y+21,text,uiMuted,2);
-   }else{strcpy(text,i==count?"CARGAR SALAS":"ATRAS");ta_menu_text(screen,48,(int)y,text,i==choice?uiGold:uiText,2);}
+   }else{strcpy(text,i==count?"ACTUALIZAR SALAS":"ATRAS");ta_menu_text(screen,48,(int)y,text,i==choice?uiGold:uiText,2);}
   }
   selectedParty=choice>=legacyCount&&choice<count;selectedRoom=choice<legacyCount?publicRoom.rooms[choice].id:selectedParty?publicPartyDirectory.rooms[choice-legacyCount].id:0;
-  const char*status=!accountAuthenticated?"INICIE SESION PARA SER ANFITRION O UNIRSE":publicRoom.mode==TA_PUB_JOINING?"UNIENDOSE A UNA SALA 1vs1":publicPartyDirectory.error==-304?"ACTUALIZAR EL RELEVO DE GRUPO A R140":publicPartyDirectory.error||(uint32_t)(now-publicPartyDirectory.lastServer)>15000u?"RELEVO PARA 2-4 JUGADORES NO DISPONIBLE":!publicPartyDirectory.haveCookie?"COMPROBACION DE RELEVO PARA 2-4 JUGADORES":accountNotice;
-  accountRoomFooter(choice<count?"A UNIRSE":choice==count?"A REFRESCAR":NULL,status);
+  const char*status=!accountAuthenticated?"INICIE SESION PARA SER ANFITRION O UNIRSE":publicRoom.mode==TA_PUB_JOINING?"UNIENDOSE A SALA 1VS1":publicPartyDirectory.error==-304?"ACTUALIZAR EL RELEVO DE GRUPO A R140":publicPartyDirectory.error||(uint32_t)(now-publicPartyDirectory.lastServer)>15000u?"RELEVO PARA 2-4 JUGADORES NO DISPONIBLE":!publicPartyDirectory.haveCookie?"COMPROBACION DE RELEVO PARA 2-4 JUGADORES":accountNotice;
+  accountRoomFooter(choice<count?"A UNIRSE":choice==count?"A ACTUALIZAR":NULL,status);
  }
 }
 static int accountHostPublicMenu(void){
  unsigned choice=0;TaMenuPad pad;menuBegin(&pad);
- const char*items[]={"1V1 - CLASIFICATORIA","2-4 JUGADORES RANK - OBJETIVO AUTOMATICO","2-4 JUGADORES RANK - OBJETIVO MANUAL","ATRAS"};
+ const char*items[]={"1V1 - CLASIFICATORIA","2-4 JUGADORES - OBJETIVO AUTOMATICO","2-4 JUGADORES - OBJETIVO MANUAL","ATRAS"};
  for(;;){unsigned pressed=menuRead(&pad);if(pump(false))return -10060;if(pressed&0x100)return 1;if(publicRoom.haveRoom)return 0;choice=menuMove(choice,4,pressed);
   if(pressed&1){if(choice==3)return 1;if(choice){if(accountEnsure()){publicPartyJoinRoom=0;publicPartyHostMode=(int)choice-1;return 3;}menuBegin(&pad);continue;}if(accountEnsure()){lobby.role=0;ta_vs_public_host(&publicRoom);return 1;}menuBegin(&pad);}
-  accountFrame("ORGANIZAR SALA PUBLICA","ELIGE EL TIPO DE ENCUENTRO");for(unsigned i=0;i<4;i++)menuRow(160+i*54,items[i],i==choice,2);
-  accountFooter("D-PAD MOVER  A ORGANIZAR  B ATRAS","LOS RANGOS DE GRUPO REQUIEREN 3 CUENTAS VERIFICADAS.");
+  accountFrame("CREAR SALA PUBLICA","ELIGE EL TIPO DE ENCUENTRO");for(unsigned i=0;i<4;i++)menuRow(160+i*54,items[i],i==choice,2);
+  accountFooter("D-PAD MOVER  A CREAR  B ATRAS","LOS RANGOS DE GRUPO REQUIEREN 3 CUENTAS VERIFICADAS.");
  }
 }
 #include "ta_n22_social.h"
 static int accountPublicRoomsMenu(void){
  unsigned choice=0;TaMenuPad pad;menuBegin(&pad);
- const char*items[]={"EXPLORAR SALAS","ORGANIZAR SALA PUBLICA","ATRAS"};
+ const char*items[]={"EXPLORAR SALAS","CREAR SALA PUBLICA","ATRAS"};
  for(;;){unsigned pressed=menuRead(&pad);if(pump(false))return -10060;
   if(pressed&0x100)return (publicRoom.haveRoom||publicRoom.mode==TA_PUB_HOST||publicRoom.mode==TA_PUB_JOINING)?2:1;
   if(publicRoom.haveRoom)return 0;
@@ -418,7 +418,7 @@ static int accountPublicRoomsMenu(void){
  }
 }
 static int accountBrowser(uint32_t*localIp,uint16_t previous,const uint8_t*rom,unsigned bytes){
- (void)previous;accountPartyDirectoryBegin();accountFrame("EN LINEA","CONECTANDO AL SERVICIO EN LINEA");accountFooter("B ATRAS",NULL);
+ (void)previous;accountPartyDirectoryBegin();accountFrame("JUEGO EN LINEA","CONECTANDO AL SERVICIO EN LINEA");accountFooter("B ATRAS",NULL);
  unsigned choice=0;bool triedResume=false;uint32_t refreshed=0;
  TaMenuPad pad;menuBegin(&pad);
  const char*items[]={"SALAS PUBLICAS","PERFIL","CHAT MUNDIAL","EVENTOS","PERFILES DE JUGADORES","TABLAS DE CLASIFICACION","ATRAS"};
@@ -451,7 +451,7 @@ static int accountBrowser(uint32_t*localIp,uint16_t previous,const uint8_t*rom,u
   char sub[100];if(accountAuthenticated)snprintf(sub,sizeof sub,"SESION INICIADA: %s",ownProfile.name);
   else if(publicAutoAttempted&&!publicClock.armed)strcpy(sub,"OBTENIENDO DIRECCION DE RED");
   else strcpy(sub,accountNotice);
-  accountFrame("EN LINEA",sub);
+  accountFrame("JUEGO EN LINEA",sub);
   unsigned first=choice>5?choice-5:0;for(unsigned r=0;r<6&&first+r<7;r++)menuRow(160+r*36,items[first+r],choice==first+r,2);
 
   accountFooter("D-PAD MOVER  A SELECCIONAR  B ATRAS",NULL);
@@ -483,15 +483,15 @@ static void accountReport(bool lost){
 static void accountDrainReport(void){if(!publicMode||!reportOutcome||reportDone)return;uint32_t start=GetTickCount();while(!reportDone&&(uint32_t)(GetTickCount()-start)<1500){accountReport(reportOutcome!=1);if(pump(false))break;accountFrame("GUARDANDO EL RESULTADO DEL PARTIDO","TU SALA PERMANECE CONECTADA");accountFooter("ACTUALIZANDO PERFIL",NULL);}accountLink.pending=0;}
 
 static void accountRenderOptions(bool ready){
- accountFrame(publicMode?"EN LINEA VERSUS":"LAN VERSUS","ELIGE LA VELOCIDAD DEL PERSONAJE O LISTO");char text[32];
+ accountFrame(publicMode?"EN LINEA VERSUS":"LAN VERSUS","SELECCIONA PERSONAJE Y LA VELOCIDAD");char text[32];
  menuTouchChoice(36,154,440,88,0,optionChoice==0);menuTouchChoice(36,249,440,43,1,optionChoice==1);menuTouchRowIndex=2;
  ta_n17_panel(36,145,440,99);if(optionChoice==0)accountSelected(154,88);uint32_t c=optionChoice==0?uiGold:uiText;
- ta_menu_text(screen,58,156,publicMode&&accountAuthenticated?ownProfile.name:"TU PERSONAJE",c,2);ta_menu_text(screen,58,181,ta_vs_character_name(ownCharacter),uiText,2);ta_menu_text(screen,58,216,"ELIGE PERSONAJE",uiMuted,2);ta_vs_preview_draw_size(&previewAtlas,ownCharacter,screen,390,158,80);
- ta_n17_panel(36,249,440,43);if(optionChoice==1)accountSelected(249,43);ta_menu_text(screen,58,253,"IGUALAR VELOCIDAD",optionChoice==1?uiGold:uiText,2);snprintf(text,sizeof text,"%u",sharedSpeed);ta_menu_text(screen,360,253,text,uiGold,5);ta_menu_text(screen,58,275,lobby.role?"EL ANFITRION ELIGE LA VELOCIDAD DE LA PARTIDA":"ELIGE LA VELOCIDAD DE LA PARTIDA",uiMuted,2);
- ta_n17_panel(36,298,440,97);ta_menu_text(screen,46,307,publicMode&&otherProfile.name[0]?otherProfile.name:"ADVERSARIO",0x00b5a1ff,2);ta_menu_text(screen,46,330,peerSettings?ta_vs_character_name(peerCharacter):"ELECCION DE PERSONAJE",uiText,2);ta_menu_text(screen,46,367,peerReady?"LISTO":"ELEGIR",peerReady?0x0096e3b2:uiMuted,2);if(peerSettings)ta_vs_preview_draw_size(&previewAtlas,peerCharacter,screen,390,302,80);
+ ta_menu_text(screen,58,156,publicMode&&accountAuthenticated?ownProfile.name:"TU PERSONAJE",c,2);ta_menu_text(screen,58,181,ta_vs_character_name(ownCharacter),uiText,2);ta_menu_text(screen,58,216,"CAMBIAR TU PERSONAJE",uiMuted,2);ta_vs_preview_draw_size(&previewAtlas,ownCharacter,screen,390,158,80);
+ ta_n17_panel(36,249,440,43);if(optionChoice==1)accountSelected(249,43);ta_menu_text(screen,58,253,"VELOCIDAD",optionChoice==1?uiGold:uiText,2);snprintf(text,sizeof text,"%u",sharedSpeed);ta_menu_text(screen,360,253,text,uiGold,5);ta_menu_text(screen,58,275,lobby.role?"EL ANFITRION ESTABLECE LA VELOCIDAD DE LA PARTIDA":"SELECCIONAR LA VELOCIDAD DE LA PARTIDA",uiMuted,2);
+ ta_n17_panel(36,298,440,97);ta_menu_text(screen,46,307,publicMode&&otherProfile.name[0]?otherProfile.name:"ADVERSARIO",0x00b5a1ff,2);ta_menu_text(screen,46,330,peerSettings?ta_vs_character_name(peerCharacter):"ELECCION DE PERSONAJE",uiText,2);ta_menu_text(screen,46,367,peerReady?"LISTO":"ELIGIENDO",peerReady?0x0096e3b2:uiMuted,2);if(peerSettings)ta_vs_preview_draw_size(&previewAtlas,peerCharacter,screen,390,302,80);
  menuTouchChoice(36,404,224,22,2,optionChoice==2);menuTouchChoice(358,404,118,22,3,optionChoice==3);
  if(optionChoice==2)accountHighlight(36,404,224,22);if(optionChoice==3)accountHighlight(358,404,118,22);
- accountButtonLine(44,TA_MENU_FOOTER_PRIMARY,ready?"LISTO - ESPERANDO":"PREPARATE PARA EMPEZAR");accountButtonLine(380,TA_MENU_FOOTER_PRIMARY,"B ATRAS");
+ accountButtonLine(44,TA_MENU_FOOTER_PRIMARY,ready?"LISTO - ESPERANDO":"LISTO PARA JUGAR");accountButtonLine(380,TA_MENU_FOOTER_PRIMARY,"B ATRAS");
  accountButtonLine(36,TA_MENU_FOOTER_SECONDARY,"A SELECCIONAR");if(publicMode)accountChatHint(TA_MENU_FOOTER_SECONDARY);
 }
 
