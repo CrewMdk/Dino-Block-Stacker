@@ -167,7 +167,7 @@ static bool accountConfirmLeave(const char*detail,int (*tick)(void)=NULL,int*sta
  }
 }
 extern "C" int TA_Lobby_Active(void){return taLobbyUiTick!=NULL;}
-extern "C" int TA_Lobby_ConfirmExit(void){return !taLobbyUiTick?1:taLobbyConfirming?0:accountConfirmLeave("¿SALIR DE LA APLICACION Y ABANDONAR ESTA SALA?",taLobbyUiTick)?1:0;}
+extern "C" int TA_Lobby_ConfirmExit(void){return !taLobbyUiTick?1:taLobbyConfirming?0:accountConfirmLeave("¿SALIR DE LA APLICACION Y ABANDONAR SALA?",taLobbyUiTick)?1:0;}
 /* Independent slots keep BACK and OPEN CHAT apart even when labels change. */
 static void accountRoomFooter(const char*action,const char*status){
  if(action)accountButtonLine(36,TA_MENU_FOOTER_PRIMARY,action);

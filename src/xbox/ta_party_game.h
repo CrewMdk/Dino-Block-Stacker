@@ -54,7 +54,7 @@ static int partyLoad(const uint8_t*rom,unsigned bytes){
  ta_vs_local_init(&game,s,NULL,party.seed);game.sendContext=&party;game.selectTarget=ta_vs_party_target;game.sendAttack=ta_vs_party_attack_to;game.receiveAttacks=partyReceiveAttacks;
  while(!partyLinksReady()){int r=partyPump();if(r)return r;if(party.phase==3||party.phase==0)return TA_VS_CONFLICT;uint16_t pads[2];TA_Input_Poll(pads);if((pads[0]&12)==12)return TA_VS_CONFLICT;caption("PREPARATE PARA LA PARTIDA","CONECTANDO A TODOS LOS JUGADORES",true);}
  party.flags|=2;party.requestSent=0;
- while(party.phase==1){int r=partyPump();if(r)return r;uint16_t pads[2];TA_Input_Poll(pads);if((pads[0]&12)==12)return TA_VS_CONFLICT;caption("PREPARATE PARA LA PARTIDA","ESPERANDO TODOS LOS TABLEROS",true);}
+ while(party.phase==1){int r=partyPump();if(r)return r;uint16_t pads[2];TA_Input_Poll(pads);if((pads[0]&12)==12)return TA_VS_CONFLICT;caption("PREPARATE PARA LA PARTIDA","CARGANDO TABLEROS DE JUGADORES",true);}
  if(party.phase!=2)return TA_VS_CONFLICT;ta_vs_local_bind(&game);return 0;
 }
 static bool partyDisplayUpdate(unsigned&state,unsigned&target){
@@ -71,11 +71,11 @@ static void partySpeedInput(unsigned pressed){
 static void partyTouchSpeed(int y=158);
 static void partyResults(bool win,bool armed,const char*winnerName){
  menuTouchEnabled=armed;
- accountFrame(win?"GANASTE":winnerName?"LA PARTIDA TERMINO":"REPITIENDO PARTIDA",!winnerName?"EMPATES - SIN CAMBIO EN LA CALIFICACIÓN":party.ranked?"CALIFICACIÓN DE LA PARTIDA REGISTRADA":"PARTIDA CASUAL - REVANCHA EN LA MISMA SALA");
+ accountFrame(win?"GANASTE":winnerName?"LA PARTIDA TERMINO":"REPITIENDO PARTIDA",!winnerName?"EMPATES - SIN CAMBIO EN LA CALIFICACION":party.ranked?"CALIFICACION DE LA PARTIDA REGISTRADA":"PARTIDA CASUAL - REVANCHA EN LA MISMA SALA");
  ta_result_banner(screen,winnerName,158,(uint32_t)GetTickCount());
  char text[80];snprintf(text,sizeof text,"VELOCIDAD %u  IZQ./DER. %s",party.speed,party.self==party.host?"CAMBIAR":"PEDIR");ta_vs_lan_text_box(screen,96,201,320,14,text,uiGold,2);partyTouchSpeed(201);
  for(unsigned seat=0;seat<4;seat++)if(party.members&(1u<<seat)){
-  const char*status=!(party.present&(1u<<seat))?"LEFT ROOM":party.ready&(1u<<seat)?"QUIERE REVANCHA":"DECIDIENDO";
+  const char*status=!(party.present&(1u<<seat))?"DESCONECTADO":party.ready&(1u<<seat)?"QUIERE REVANCHA":"DECIDIENDO";
   snprintf(text,sizeof text,"%-8s %s%s",party.names[seat],status,seat==party.host?" ANFITRION":"");ta_menu_text(screen,58,224+seat*34,text,seat==party.self?uiGold:uiText,2);
   if(party.speedRequests[seat]){snprintf(text,sizeof text,"PEDIR VELOCIDAD %u",party.speedRequests[seat]);ta_menu_text(screen,170,241+seat*34,text,uiMuted,2);}
  }
