@@ -157,7 +157,7 @@ static bool communityTime(const char*title,unsigned*out){
   snprintf(s,sizeof s,"HOUR     %02u",communityTwelve?(h%12?h%12:12):h);menuRow(174,s,selected==0,2);
   snprintf(s,sizeof s,"MINUTE   %02u",val%60);menuRow(224,s,selected==1,2);
   if(communityTwelve){snprintf(s,sizeof s,"AM / PM  %s",h<12?"AM":"PM");menuRow(274,s,selected==2,2);}menuRow(communityTwelve?324:274,"DONE",selected==count-1,2);
-  accountFooter("LEFT / RIGHT CHANGE  A SELECT","B CANCEL");
+  accountFooter("LEFT / RIGHT CHANGE  A SELECT","B CANCELAR");
  }
 }
 static unsigned communityDaysInMonth(unsigned year,unsigned month){static const unsigned days[]={31,28,31,30,31,30,31,31,30,31,30,31};return month==2&&(!(year%4)&&(year%100||!(year%400)))?29:days[month-1];}

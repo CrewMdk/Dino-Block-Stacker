@@ -41,10 +41,10 @@ static inline unsigned ta_population_image(uint32_t*out,unsigned stride,const Ta
  char text[96],a[12]="--",g[12]="--",o[12]="--";
  if(p->known){ta_population_count(a,p->accounts);ta_population_count(g,p->ingame);ta_population_count(o,p->online);}
  if(menu){
-  snprintf(text,sizeof text,"ACCTS %s IN-GAME %s ONLINE %s",a,g,o);
+  snprintf(text,sizeof text,"ACCTS %s JUGANDO %s CONECTADOS %s",a,g,o);
   if(strlen(text)*TA_POPULATION_MENU_ADVANCE+16u>352u)snprintf(text,sizeof text,"ACCTS %s GAME %s ON %s",a,g,o);
   if(strlen(text)*TA_POPULATION_MENU_ADVANCE+16u>352u)snprintf(text,sizeof text,"A %s GAME %s ON %s",a,g,o);
- }else snprintf(text,sizeof text,"IN-GAME %s   ONLINE %s",g,o);
+ }else snprintf(text,sizeof text,"JUGANDO %s   CONECTADOS %s",g,o);
  unsigned height=ta_population_height(menu),padding=menu?8u:4u,advance=menu?TA_POPULATION_MENU_ADVANCE:6u;
  unsigned w=(unsigned)strlen(text)*advance+2u*padding;if(w>512u)w=512u;
  /* ARGB glyphs only: pixels between letters leave underlying artwork intact. */

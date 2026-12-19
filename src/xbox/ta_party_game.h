@@ -71,7 +71,7 @@ static void partySpeedInput(unsigned pressed){
 static void partyTouchSpeed(int y=158);
 static void partyResults(bool win,bool armed,const char*winnerName){
  menuTouchEnabled=armed;
- accountFrame(win?"GANASTE":winnerName?"LA PARTIDA TERMINO":"REPETIR PARTIDA",!winnerName?"SIMULTANEOUS TOP-OUT - NO RATING CHANGE":party.ranked?"PARTY RATING RECORDED":"PARTIDA CASUAL - REVANCHA EN LA MISMA SALA");
+ accountFrame(win?"GANASTE":winnerName?"LA PARTIDA TERMINO":"REPITIENDO PARTIDA",!winnerName?"EMPATES - SIN CAMBIO EN LA CALIFICACIÓN":party.ranked?"CALIFICACIÓN DE LA PARTIDA REGISTRADA":"PARTIDA CASUAL - REVANCHA EN LA MISMA SALA");
  ta_result_banner(screen,winnerName,158,(uint32_t)GetTickCount());
  char text[80];snprintf(text,sizeof text,"VELOCIDAD %u  IZQ./DER. %s",party.speed,party.self==party.host?"CAMBIAR":"PEDIR");ta_vs_lan_text_box(screen,96,201,320,14,text,uiGold,2);partyTouchSpeed(201);
  for(unsigned seat=0;seat<4;seat++)if(party.members&(1u<<seat)){
@@ -80,7 +80,7 @@ static void partyResults(bool win,bool armed,const char*winnerName){
   if(party.speedRequests[seat]){snprintf(text,sizeof text,"PEDIR VELOCIDAD %u",party.speedRequests[seat]);ta_menu_text(screen,170,241+seat*34,text,uiMuted,2);}
  }
  ta_menu_text(screen,44,368,"TODOS LOS VOTOS PARA LA REVANCHA REGRESAN AL LOBBY",uiMuted,2);
- accountFooter(armed?(partyReplayPending?"REPLAYING AUTOMATICALLY  B DEJAR":"A REVANCHA  B DEJAR"):"RESULTS - INPUT LOCKED BRIEFLY",party.waitingCount?"NUEVO JUGADOR SE HA UNIDO - SIGUIENTE PARTIDA":party.returning?"ESPERANDO A OTROS JUGADORES":"ELIGE LA VELOCIDAD Y LUEGO SOLICITA UNA REVANCHA");menuTouchEnabled=true;
+ accountFooter(armed?(partyReplayPending?"REPLAYING AUTOMATICALLY  B DEJAR":"A REVANCHA  B DEJAR"):"RESULTADOS - BOTONES BLOQUEADOS",party.waitingCount?"NUEVO JUGADOR SE HA UNIDO - SIGUIENTE PARTIDA":party.returning?"ESPERANDO A OTROS JUGADORES":"ELIGE LA VELOCIDAD Y LUEGO SOLICITA UNA REVANCHA");menuTouchEnabled=true;
 }
 static int partyResultsConfirmTick(void){int error=partyPump();return error?error:party.phase!=3?1:0;}
 static int partyPlay(void){
@@ -210,7 +210,7 @@ static void runParty(const uint8_t*rom,unsigned bytes,uint32_t joinRoom=0,int ho
    accountFrame("PARTY ONLINE",party.request==TA_PARTY_JOIN?"JOINING PUBLIC ROOM":"CREATING PUBLIC ROOM");
    accountFooter("B CANCELAR",party.haveCookie?"WAITING FOR ROOM":"CONNECTING TO PARTY RELAY");continue;
   }
-  accountFrame("PARTY ONLINE",party.room?(party.ranked?"RANKED PARTY - VERIFIED ACCOUNTS":"CASUAL - 3 VERIFIED ACCOUNTS TO RANK"):"3-4 VERIFIED ACCOUNTS EARN PARTY RANKS");
+  accountFrame("PARTY ONLINE",party.room?(party.ranked?"PARTIDA CLASIFICATORIA - CUENTAS VERIFICADAS":"CASUAL - 3 CUENTAS VERIFICADAS PARA CLASIFICAR"):"3-4 CUENTAS VERIFICADAS OBTIENEN RANGOS DE GRUPO");
   if(!party.room){unsigned total=party.roomCount+3;choice=menuMove(choice,total,pressed);
    if(pressed&1){if(choice==0||choice==1)ta_vs_party_host(&party,sharedSpeed,choice);else if(choice==total-1)break;else ta_vs_party_join(&party,party.rooms[choice-2].id);}
    unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<total;row++){unsigned i=first+row;char label[64];
