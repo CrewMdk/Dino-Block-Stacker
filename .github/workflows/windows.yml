@@ -50,6 +50,27 @@ jobs:
           $env:Path = "C:\tools\llvm\bin;C:\tools\ninja;C:\Program Files\LLVM\bin;$env:Path"
           powershell -NoProfile -ExecutionPolicy Bypass -File .\BUILD_DINO_PC.ps1
 
+      - name: Inspect and fix embedded manifest if needed
+        shell: pwsh
+        run: |
+          $exe = "out\DinoBlockStackerPC\Windows-x64\DinoBlockStacker.exe"
+          $raw = "out\DinoBlockStackerPC\Windows-x64\embedded.manifest"
+          mt.exe -nologo -inputresource:"$exe;#1" -out:"$raw"
+          Get-Content $raw
+
+          $xml = Get-Content $raw -Raw
+          if ($xml -match '<requestedExecutionLevel(?![^>]*\blevel=)') {
+            Write-Host "Fixing missing level attribute in embedded manifest..."
+            $fixedXml = [regex]::Replace(
+              $xml,
+              '<requestedExecutionLevel(?![^>]*\blevel=)',
+              '<requestedExecutionLevel level="asInvoker"'
+            )
+            $fixed = "out\DinoBlockStackerPC\Windows-x64\fixed.manifest"
+            [System.IO.File]::WriteAllText($fixed, $fixedXml, [System.Text.UTF8Encoding]::new($false))
+            mt.exe -nologo -updateresource:"$exe;#1" -manifest:"$fixed"
+          }
+
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
