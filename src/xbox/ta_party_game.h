@@ -223,7 +223,7 @@ static void runParty(const uint8_t*rom,unsigned bytes,uint32_t joinRoom=0,int ho
    for(unsigned s=0;s<4;s++){snprintf(text,sizeof text,"%u %-8s %s%s",s+1,party.members&(1u<<s)?party.names[s]:"LIBRE",party.ready&(1u<<s)?"LISTO":"ESPERANDO",s==party.host?" ANFITRION":"");ta_menu_text(screen,58,185+s*40,text,s==party.self?uiGold:uiText,2);}
    if(party.mode){ta_menu_text(screen,44,345,"HIGHLIGHT WHO RECEIVES YOUR JUNK",uiGold,2);char hint[80];snprintf(hint,sizeof hint,"RIGHT STICK OR %s",controlPhysical(TA_Controls_Get(0,7)));ta_menu_text(screen,44,366,hint,uiMuted,2);}
    for(unsigned seat=0;seat<4;seat++)if(party.speedRequests[seat]){snprintf(text,sizeof text,"VELOCIDAD %u?",party.speedRequests[seat]);ta_menu_text(screen,350,202+seat*40,text,uiGold,2);}
-   accountReadyFooter((party.flags&1u)?"NO LISTO":"LISTO",party.self==party.host?"L/R CAMBIAR VELOCIDAD":"IZQ./DER. SOLICITAR VELOCIDAD",true);
+   accountReadyFooter((party.flags&1u)?"LISTO":"ESPERANDO",party.self==party.host?"L/R CAMBIAR VELOCIDAD":"IZQ./DER. SOLICITAR VELOCIDAD",true);
   }
  }
  partyClose();leavePublic();ta_vs_udp_close(&transport);

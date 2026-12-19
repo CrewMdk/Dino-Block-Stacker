@@ -1,9 +1,9 @@
 #include "ta_vs_match.h"
 #include "ta_vs_local_game.h"
 #if defined(TA_VS_REMATCH) && TA_VS_REMATCH
-static const char*const names[13]={"LAKITU","BUMPTY","EL PERRITO","FLYING WIGGLER","FROGGY","GARGANTUA BLARGG","LUNGE FISH","RAPHAEL RAVEN","PERRO VERDE","HOOKBILL KOOPA","PIRANHA PLANT","OKYDOKY","BOWSER"};
+static const char*const names[13]={"LAKITU","BUMPTY","PERRO MONGOLO","ORUGA VOLADORA","FROGGY","GARGANTUA BLARGG","PEZ PULMONADO","RAPHAEL RAVEN","PERRO VERDE","HOOKBILL KOOPA","PLANTA PIRAÑA","OKYDOKY","PERRO PICUDO"};
 #else
-static const char*const names[13]={"BUMPTY","LAKITU","EL PERRITO","FLYING WIGGLER","PERRO VERDE","GARGANTUA BLARGG","FROGGY","LUNGE FISH","RAPHAEL RAVEN","HOOKBILL KOOPA","PIRANHA PLANT","OKYDOKY","BOWSER"};
+static const char*const names[13]={"BUMPTY","LAKITU","PERRO MONGOLO","ORUGA VOLADORA","PERRO VERDE","GARGANTUA BLARGG","FROGGY","PEZ PULMONADO","RAPHAEL RAVEN","HOOKBILL KOOPA","PLANTA PIRAÑA","OKYDOKY","PERRO PICUDO"};
 #endif
 unsigned ta_vs_character_stage(unsigned c){return c<8?c:c==8?12:c<13?c-1:255;}
 const char*ta_vs_character_name(unsigned c){return c<13?names[c]:"INVALID";}
