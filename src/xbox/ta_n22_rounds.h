@@ -11,7 +11,7 @@ static uint8_t cacheRomHash[32];
 static const uint8_t*launchRom;static unsigned launchBytes;
 static void cachePath(char*out,unsigned cap,const char*name){snprintf(out,cap,"%s/%s",TA_N12_CACHE_DIR,name);}
 static void setupProgress(const char*detail,unsigned done,unsigned total){
- accountFrame("CONFIGURACIÓN INICIAL","SOLO ES NECESARIO EN EL PRIMER INICIO");ta_vs_lan_text_box(screen,42,174,428,56,detail,uiMuted,2);
+ accountFrame("CONFIGURACION INICIAL","SOLO ES NECESARIO EN EL PRIMER INICIO");ta_vs_lan_text_box(screen,42,174,428,56,detail,uiMuted,2);
  unsigned percent=total?done*100/total:100;if(percent>100)percent=100;char text[24];snprintf(text,sizeof text,"%u/100",percent);ta_menu_text(screen,42,252,text,0x0096e3b2,3);
  accountRect(42,300,428,20,0x00202d38);accountRect(42,300,(int)(percent*428/100),20,0x0069bc95);
  TA_Video_Submit((const uint8_t*)screen);
@@ -24,7 +24,7 @@ static void leavePublic(void){
   while(!publicRoom.leaveAck&&(uint32_t)(GetTickCount()-begin)<2000){
    uint8_t packet[TA_PUB_BYTES];uint32_t to;uint16_t port;size_t n=ta_vs_public_packet(&publicRoom,GetTickCount(),packet,sizeof packet,&to,&port);if(n)ta_vs_udp_send_to(&transport,to,port,packet,n);
    for(unsigned k=0;k<16;k++){uint32_t from;uint16_t fp;int bytes=ta_vs_udp_receive_any(&transport,packet,sizeof packet,&from,&fp);if(bytes<=0)break;ta_vs_public_receive(&publicRoom,GetTickCount(),from,fp,packet,(size_t)bytes);}
-   caption("SALIENDO DE LA SALA","CIERRE DE LA SESIÓN EN EL SERVIDOR",true);
+   caption("SALIENDO DE LA SALA","CIERRE DE LA SESION EN EL SERVIDOR",true);
   }
   TA_Log("[TA N22 ROOM] leave_ack=%u room=%lu\n",publicRoom.leaveAck,(unsigned long)publicRoom.room);
  }
@@ -67,7 +67,7 @@ static int prepareMenuCache(const uint8_t*rom,unsigned bytes){
   if(f==1839&&ta_vs_start_save(menuStart,s,f)){error=TA_VS_BAD_ARGUMENT;break;}
   if(f==2300||f==2318){if(!ppu_taCopyActive224(s->ppu,(uint8_t*)capture,sizeof capture)){error=TA_VS_BAD_ARGUMENT;break;}
    if(f==2300)ta_vs_preview_capture(&previewAtlas,capture);else{ta_vs_preview_capture_one(&previewAtlas,0,capture);ta_vs_preview_capture_one(&previewAtlas,12,capture);}}
-  uint32_t now=GetTickCount();if(!drawn||(uint32_t)(now-drawn)>80){if(bootPreparing)setupProgress("PREPARANDO LOS DATOS ORIGINALES DEL JUEGO",f,2318);else caption("PREPARACIÓN VERSUS","INICIALIZACIÓN DE LA ROM POR ÚNICA VEZ",true);drawn=now;}
+  uint32_t now=GetTickCount();if(!drawn||(uint32_t)(now-drawn)>80){if(bootPreparing)setupProgress("PREPARANDO LOS DATOS ORIGINALES DEL JUEGO",f,2318);else caption("PREPARACION VERSUS","INICIALIZACION DE LA ROM POR UNICA VEZ",true);drawn=now;}
  }
  snes_free(s);if(error||(!bootPreparing&&roundState.peerLeft)){freeMenuCache();return error?error:TA_VS_WRONG_SESSION;}
  ta_vs_start_write(stored,hash,menuStart,&previewAtlas);TA_Log("[TA N22 PREVIEW] ready=1 portraits=13 checkpoint_bytes=%lu build_cache=0\n",(unsigned long)menuStart->bytes);return 0;
@@ -85,7 +85,7 @@ static int prepareAtLaunch(const uint8_t*rom,unsigned bytes){
   for(unsigned frame=1840;frame<2425;frame++){
    uint16_t pads[2];TA_Input_Poll(pads);
    for(unsigned p=0;p<2;p++){unsigned buttons=ta_vs_setup_options(frame,p,speed,character);for(unsigned b=0;b<12;b++)snes_setButtonState(s,p+1,b,(buttons>>b)&1);}
-   s->ppu->noPixels=true;snes_runFrame(s);snes_setSamples(s,audio,800);uint32_t now=GetTickCount();if(!drawn||(uint32_t)(now-drawn)>=80){setupProgress("CARÁCTER Y VELOCIDAD DEL ALMACENAMIENTO EN CACHÉ",frame-1840,585);drawn=now;}
+   s->ppu->noPixels=true;snes_runFrame(s);snes_setSamples(s,audio,800);uint32_t now=GetTickCount();if(!drawn||(uint32_t)(now-drawn)>=80){setupProgress("CARACTER Y VELOCIDAD DEL ALMACENAMIENTO EN CACHE",frame-1840,585);drawn=now;}
   }
   if(!roundStart)roundStart=(TaVsStart*)malloc(sizeof *roundStart);
   if(roundStart&&!ta_vs_start_save(roundStart,s,2424)){roundSpeed=speed;roundCharacter=character;persistRoundTemplate();}
@@ -103,10 +103,10 @@ static int lobbyResultsConfirmTick(void){int error=pump(false);return error?erro
 static int chooseRoundOptions(const uint8_t*rom,unsigned bytes,int&error){
  accountFetchPeer();roundState.phase=TA_ROUND_SELECT;if((error=prepareMenuCache(rom,bytes))!=0)return -1;TaMenuPad pad;menuBegin(&pad);bool ready=false,sent=false;optionChoice=0;chatOptionsReady=false;TaLobbyUiScope lobbyScope(lobbyOptionsConfirmTick);
  TA_Log("[TA N22 SELECT] round=%lu preview_ready=%u\n",(unsigned long)roundState.epoch,previewAtlas.ready);
- for(;;){unsigned pressed=menuRead(&pad);if((error=pump(false))!=0)return -1;if(roundState.peerLeft)return 0;if(pressed&0x100){chatOptionsReady=ready;int status=0;bool leave=accountConfirmLeave("¿SALIR DE ESTA SALA Y VOLVER A LOS MENÚS?",lobbyOptionsConfirmTick,&status);menuBegin(&pad);if(status<0){error=status;return -1;}if(leave){error=sendControl(7);return error?-1:0;}continue;}
+ for(;;){unsigned pressed=menuRead(&pad);if((error=pump(false))!=0)return -1;if(roundState.peerLeft)return 0;if(pressed&0x100){chatOptionsReady=ready;int status=0;bool leave=accountConfirmLeave("¿SALIR DE ESTA SALA Y VOLVER A LOS MENUS?",lobbyOptionsConfirmTick,&status);menuBegin(&pad);if(status<0){error=status;return -1;}if(leave){error=sendControl(7);return error?-1:0;}continue;}
   if(publicMode&&(pressed&4u)){chatOptionsReady=ready;taSocialLobbyMenu(chatOptionsTick,1,publicRoom.room,publicRoom.roomNonce);menuBegin(&pad);continue;}
   optionChoice=ready?2+menuMove(optionChoice>=2?optionChoice-2:0,2,pressed):menuMove(optionChoice,4,pressed);
-  bool changed=false;if(pressed&1){if(optionChoice==3){chatOptionsReady=ready;int status=0;bool leave=accountConfirmLeave("¿SALIR DE ESTA SALA Y VOLVER A LOS MENÚS?",lobbyOptionsConfirmTick,&status);menuBegin(&pad);if(status<0){error=status;return -1;}if(leave){error=sendControl(7);return error?-1:0;}continue;}if(!ready){if(optionChoice==0){unsigned value=ownCharacter;if(accountCharacterMenu(&value)){changed=value!=ownCharacter;ownCharacter=value;}menuBegin(&pad);}else if(optionChoice==1&&!lobby.role){unsigned value=sharedSpeed;if(accountSpeedMenu(&value)){changed=value!=sharedSpeed;sharedSpeed=value;}menuBegin(&pad);}else if(optionChoice==2){if((error=sendControl(0))!=0)return -1;ready=true;}}}
+  bool changed=false;if(pressed&1){if(optionChoice==3){chatOptionsReady=ready;int status=0;bool leave=accountConfirmLeave("¿SALIR DE ESTA SALA Y VOLVER A LOS MENUS?",lobbyOptionsConfirmTick,&status);menuBegin(&pad);if(status<0){error=status;return -1;}if(leave){error=sendControl(7);return error?-1:0;}continue;}if(!ready){if(optionChoice==0){unsigned value=ownCharacter;if(accountCharacterMenu(&value)){changed=value!=ownCharacter;ownCharacter=value;}menuBegin(&pad);}else if(optionChoice==1&&!lobby.role){unsigned value=sharedSpeed;if(accountSpeedMenu(&value)){changed=value!=sharedSpeed;sharedSpeed=value;}menuBegin(&pad);}else if(optionChoice==2){if((error=sendControl(0))!=0)return -1;ready=true;}}}
   if(!ready&&((pressed&8u)||lobbyStartQueued)){if((error=sendControl(0))!=0)return -1;ready=true;lobbyStartQueued=false;}
   chatOptionsReady=ready;
   if(!ready&&(!sent||changed)){if(publicMode&&!lobby.role){publicRoom.speed=(uint8_t)sharedSpeed;if(changed)publicRoom.kept=0;}if((error=sendControl(4))!=0)return -1;sent=true;}
@@ -128,7 +128,7 @@ static int loadRomRound(const uint8_t*rom,unsigned bytes,int&error){
   if((error=pump(false))!=0)return -1;if(roundState.peerLeft)return 0;
   for(unsigned p=0;p<2;p++){unsigned buttons=ta_vs_setup_options(frame,p,sharedSpeed,ownCharacter);for(unsigned b=0;b<12;b++)snes_setButtonState(s,p+1,b,(buttons>>b)&1);}
   s->ppu->noPixels=true;snes_runFrame(s);snes_setSamples(s,audio,800);simulated++;
-  uint32_t now=GetTickCount();if(!lastDraw||(uint32_t)(now-lastDraw)>=80){caption("PREPARARSE","CONFIGURACIÓN DE TU PERSONAJE",true);lastDraw=now;}
+  uint32_t now=GetTickCount();if(!lastDraw||(uint32_t)(now-lastDraw)>=80){caption("PREPARARSE","CONFIGURACION DE TU PERSONAJE",true);lastDraw=now;}
  }
  if(!hit){if(!roundStart)roundStart=(TaVsStart*)malloc(sizeof *roundStart);if(roundStart){if(ta_vs_start_save(roundStart,s,2424)){free(roundStart);roundStart=NULL;}else{roundSpeed=sharedSpeed;roundCharacter=ownCharacter;persistRoundTemplate();}}}
  if(!preloaded&&ta_vs_start_seed(s,seed)){error=TA_VS_CONFLICT;return -1;}
@@ -139,7 +139,7 @@ static int loadRomRound(const uint8_t*rom,unsigned bytes,int&error){
   if((error=pump(false))!=0)return -1;if(roundState.peerLeft)return 0;
   for(unsigned p=0;p<2;p++)for(unsigned b=0;b<12;b++)snes_setButtonState(s,p+1,b,false);
   s->ppu->noPixels=frame+1<TA_VS_OPTIONS_SETUP_FRAMES;snes_runFrame(s);snes_setSamples(s,audio,800);simulated++;
-  uint32_t now=GetTickCount();if(!lastDraw||(uint32_t)(now-lastDraw)>=80){caption("PREPARARSE","PREPARACIÓN DE UNA TABLA NUEVA",true);lastDraw=now;}
+  uint32_t now=GetTickCount();if(!lastDraw||(uint32_t)(now-lastDraw)>=80){caption("PREPARARSE","PREPARACION DE UNA TABLA NUEVA",true);lastDraw=now;}
  }
  s->ppu->noPixels=false;
  if(word(s->ram,0x2a8)!=2||s->ppu->mode!=2||word(s->ram,0x2ac)!=sharedSpeed||word(s->ram,0x2ae)!=sharedSpeed||word(s->ram,0x2ba)!=ta_vs_character_stage(ownCharacter)){error=TA_VS_CONFLICT;return -1;}
@@ -168,15 +168,15 @@ static void prepareNextRound(unsigned budget){
 }
 static void showRoundResult(bool lost,bool inputReady,const char*winnerName){
  menuTouchEnabled=inputReady;bool replay=lost&&peerLost&&!roundState.peerLeft&&!peerQuit;
- TA_Video_SetLanOverlay(NULL,0);accountFrame(replay?"REPETIR RONDA":lost?"PERDISTE":"GANASTE",replay?"CORONACIÓN SIMULTÁNEA - SIN CAMBIO EN LA CALIFICACIÓN":roundState.peerLeft?"EL OPONENTE SE SALIDO - SU RESULTADO SE MANTIENE":"TU SALA PERMANECE CONECTADA PARA REVANCHAS.");
+ TA_Video_SetLanOverlay(NULL,0);accountFrame(replay?"REPETIR RONDA":lost?"PERDISTE":"GANASTE",replay?"CORONACION SIMULTANEA - SIN CAMBIO EN LA CALIFICACION":roundState.peerLeft?"EL OPONENTE SE SALIDO - SU RESULTADO SE MANTIENE":"TU SALA PERMANECE CONECTADA PARA REVANCHAS.");
  ta_result_banner(screen,replay?NULL:winnerName,158,(uint32_t)GetTickCount());
- if(!replay&&publicMode&&accountAuthenticated){char text[80];snprintf(text,sizeof text,"%s  %lu CLASIFICACIÓN",ownProfile.name,(unsigned long)ownProfile.rating);ta_menu_text(screen,44,196,text,uiText,2);snprintf(text,sizeof text,"VICTORIAS %lu   PÉRDIDAS %lu",(unsigned long)ownProfile.wins,(unsigned long)ownProfile.losses);ta_menu_text(screen,44,219,text,uiMuted,2);ta_menu_text(screen,44,242,reportDone?accountNotice:"CONFIRMANDO RESULTADO CON EL SERVIDOR",uiMuted,2);}
- if(replay){ta_menu_text(screen,58,234,"SE REQUIERE UN GANADOR",uiGold,2);ta_menu_text(screen,58,274,"REINICIANDO CON LA MISMA CONFIGURACIÓN",uiText,2);}
- else if(roundState.peerLeft){ta_menu_text(screen,44,286,"EL OPONENTE ABANDONÓ LA SALA",uiGold,2);menuRow(362,"VOLVIENDO COMO ANFITRIÓN",true);}
+ if(!replay&&publicMode&&accountAuthenticated){char text[80];snprintf(text,sizeof text,"%s  %lu CLASIFICACION",ownProfile.name,(unsigned long)ownProfile.rating);ta_menu_text(screen,44,196,text,uiText,2);snprintf(text,sizeof text,"VICTORIAS %lu   PERDIDAS %lu",(unsigned long)ownProfile.wins,(unsigned long)ownProfile.losses);ta_menu_text(screen,44,219,text,uiMuted,2);ta_menu_text(screen,44,242,reportDone?accountNotice:"CONFIRMANDO RESULTADO CON EL SERVIDOR",uiMuted,2);}
+ if(replay){ta_menu_text(screen,58,234,"SE REQUIERE UN GANADOR",uiGold,2);ta_menu_text(screen,58,274,"REINICIANDO CON LA MISMA CONFIGURACION",uiText,2);}
+ else if(roundState.peerLeft){ta_menu_text(screen,44,286,"EL OPONENTE ABANDONO LA SALA",uiGold,2);menuRow(362,"VOLVIENDO COMO ANFITRION",true);}
  else{menuRow(286,"REVANCHA",resultChoice==0);menuRow(324,"PERSONAJE Y VELOCIDAD",resultChoice==1);menuRow(362,"DEJA SALA",resultChoice==2);}
- accountFooter(inputReady?(replay?"REPRODUCIENDO AUTOMÁTICAMENTE  B DEJAR":roundState.peerLeft?"A REABRIR SALA  B DEJAR":"D-PAD MOVER  A SELECCIONAR  B DEJAR"):"RESULTADOS - ENTRADA BLOQUEADA TEMPORALMENTE",replay?"MISMAS CONFIGURACIONES - GANADOR REQUERIDO":roundState.localVote?"REVANCHA SOLICITADA - ESPERANDO":roundState.peerVote?"EL OPONENTE QUIERE OTRA RONDA":"ELIGE TU PRÓXIMO ENCUENTRO");menuTouchEnabled=true;
+ accountFooter(inputReady?(replay?"REPRODUCIENDO AUTOMATICAMENTE  B DEJAR":roundState.peerLeft?"A REABRIR SALA  B DEJAR":"D-PAD MOVER  A SELECCIONAR  B DEJAR"):"RESULTADOS - ENTRADA BLOQUEADA TEMPORALMENTE",replay?"MISMAS CONFIGURACIONES - GANADOR REQUERIDO":roundState.localVote?"REVANCHA SOLICITADA - ESPERANDO":roundState.peerVote?"EL OPONENTE QUIERE OTRA RONDA":"ELIGE TU PROXIMO ENCUENTRO");menuTouchEnabled=true;
 }
-static void drainRoundControls(void){uint32_t begin=GetTickCount();while(ta_vs_pending(&lobby.session)&&!roundState.peerLeft&&(uint32_t)(GetTickCount()-begin)<1500){if(pump(false))break;caption("ABANDONANDO LA PARTIDA","ESPERANDO LA CONFIRMACIÓN DEL PAR",true);}}
+static void drainRoundControls(void){uint32_t begin=GetTickCount();while(ta_vs_pending(&lobby.session)&&!roundState.peerLeft&&(uint32_t)(GetTickCount()-begin)<1500){if(pump(false))break;caption("ABANDONANDO LA PARTIDA","ESPERANDO LA CONFIRMACION DEL PAR",true);}}
 static int playRomRound(int&error){
  TA_Music_SetScene(TA_MUSIC_GAME);
  accountArm();resultChoice=0;
@@ -200,7 +200,7 @@ static int playRomRound(int&error){
    if(roundState.next){result=roundState.nextOptions?2:1;break;}
    if(roundState.peerLeft){if(!publicMode)break;ended=true;}
    if(publicMode&&!ended&&!roundState.peerLeft&&ta_vs_lan_timed_out(&lobby,GetTickCount())){
-    caption("COMPROBANDO LA CONEXIÓN DEL OPONENTE","ESPERANDO AL SERVIDOR - RONDA EN PAUSA",true);memset(audio,0,sizeof audio);TA_Audio_Submit(audio);continue;
+    caption("COMPROBANDO LA CONEXION DEL OPONENTE","ESPERANDO AL SERVIDOR - RONDA EN PAUSA",true);memset(audio,0,sizeof audio);TA_Audio_Submit(audio);continue;
    }
    if(peerLost||peerQuit)ended=true;
    TaMenuMusicScope roundMusicScope(ended?TA_MUSIC_RESULTS:TA_MUSIC_GAME);
@@ -265,7 +265,7 @@ static int playRomRound(int&error){
     if(!updateOpponent()){error=TA_VS_CONFLICT;break;}
 #else
     unsigned seconds=(GetTickCount()-begun)/1000;
-    const char*label=ended?(lost?(peerLost?"REPETICIÓN":"PERDIDA"):"GANADA"):"JUGAR";
+    const char*label=ended?(lost?(peerLost?"REPETICION":"PERDIDA"):"GANADA"):"JUGAR";
     if(lastUpdates!=pictureRx.updates||lastSeconds!=seconds||ended){if(!updateOverlay(label,seconds)){error=TA_VS_CONFLICT;break;}lastUpdates=pictureRx.updates;lastSeconds=seconds;}
 #endif
     bool submitted=!captureFrame&&TA_Video_EndR126(s->ppu);if(submitted)gpuFrames++;else rgbFrames++;
@@ -314,13 +314,13 @@ static int playRomRound(int&error){
 static int reopenPublicHost(const uint8_t*rom,unsigned bytes){
  int error=beginLobby(rom,bytes,0,true);if(error)return error;
  uint32_t start=GetTickCount();TaMenuPad pad;menuBegin(&pad);
- while(!publicRoom.haveCookie){if(menuRead(&pad)&0x100u)return 1;if((error=pump(false))!=0)return error;if((uint32_t)(GetTickCount()-start)>30000u)return -10060;caption("REAPERTURA DE LA SALA PÚBLICA","ESPERANDO EL SERVICIO EN LÍNEA",true);}
+ while(!publicRoom.haveCookie){if(menuRead(&pad)&0x100u)return 1;if((error=pump(false))!=0)return error;if((uint32_t)(GetTickCount()-start)>30000u)return -10060;caption("REAPERTURA DE LA SALA PUBLICA","ESPERANDO EL SERVICIO EN LINEA",true);}
  if(!accountEnsure())return 1;
  lobby.role=0;publicRoom.speed=(uint8_t)sharedSpeed;ta_vs_public_host(&publicRoom);return 0;
 }
 extern "C" void TA_LanGame_Run(const uint8_t*rom,unsigned bytes){
  TA_Music_SetScene(TA_MUSIC_MENU);TA_Controls_Init(TA_N12_CACHE_DIR);taPresenceStart(rom,bytes);unsigned mainChoice=0;
- while(prepareAtLaunch(rom,bytes)){freeMenuCache();TaMenuPad retry;menuBegin(&retry);for(;;){if(menuRead(&retry)&(0x100|1))break;caption("LA INSTALACIÓN FALLÓ","SE PUEDE REINTENTAR LA CONFIGURACIÓN");}}
+ while(prepareAtLaunch(rom,bytes)){freeMenuCache();TaMenuPad retry;menuBegin(&retry);for(;;){if(menuRead(&retry)&(0x100|1))break;caption("LA INSTALACION FALLO","SE PUEDE REINTENTAR LA CONFIGURACION");}}
  TA_Log("[TA N22 LAN] boot identity=N22_PERSISTENT_ROOMS_REMATCH_PREVIEWS local_controls=immediate rollback=0 guest_timing_guards=original\n");
  for(;;){
   releaseGame();leavePublic();ta_vs_udp_close(&transport);memset(&lobby,0,sizeof lobby);ta_vs_round_init(&roundState);
@@ -343,12 +343,12 @@ extern "C" void TA_LanGame_Run(const uint8_t*rom,unsigned bytes){
    if(publicMode&&roundState.peerLeft){publicRehostRequested=true;break;}
    if(publicMode&&publicRoom.haveRoom&&state!=TA_LAN_CONNECTED&&(pressed&4u)){taSocialLobbyMenu(chatWaitingTick,1,publicRoom.room,publicRoom.roomNonce);menuBegin(&connectionPad);continue;}
    if(state==TA_LAN_CONNECTED)break;
-   if(state==TA_LAN_SELECT){accountFrame("VERSUS","ELIGE UNA FORMA DE JUGAR");static const char*const names[]={"UNIRSE A LA LAN","CREAR HOST DE LAN","EN LÍNEA","OPCIONES","JUEGO SIN CONEXIÓN"};for(unsigned i=0;i<5;i++)menuRow(160+i*43,names[i],mainChoice==i);accountFooter("D-PAD MOVER  A SELECCIONAR",NULL);
-   }else{static const char*const names[]={"ELIGE UNA CONEXIÓN","OBTENIENDO DIRECCIÓN DE RED","ESPERANDO A UN JUGADOR","BUSCANDO UNA PARTIDA LAN","COMPROBANDO CONEXIÓN","CONECTADO","CONEXIÓN PERDIDA","ERROR DE RED"};
-    accountFrame(publicMode?"SALA PÚBLICA":"CONEXIÓN LAN",publicMode&&accountAuthenticated?ownProfile.name:"RED LOCAL VERSUS");
-    ta_menu_text(screen,44,171,names[state<=TA_LAN_ERROR?state:TA_LAN_ERROR],state==TA_LAN_ERROR?0x00f18791:uiText,3);char text[80];const uint8_t*ip=(const uint8_t*)&localIp;snprintf(text,sizeof text,"TU DIRECCIÓN %u.%u.%u.%u",ip[0],ip[1],ip[2],ip[3]);ta_menu_text(screen,44,224,text,uiMuted,2);
-    if(publicMode&&publicRoom.haveRoom){snprintf(text,sizeof text,"SALA %06lu",(unsigned long)publicRoom.room);ta_menu_text(screen,44,266,text,uiGold,4);ta_menu_text(screen,44,316,lobbyStartQueued?"LISTO - ESPERANDO A UN OPONENTE":"ESPERANDO A QUE SE UNA UN OPONENTE",uiMuted,2);}else if(error){snprintf(text,sizeof text,publicMode&&!publicRoom.havePeer&&error==-10060?"TIEMPO DE ESPERA DEL SERVIDOR DE SALA %d":"ERROR DE CONEXIÓN %d",error);ta_menu_text(screen,44,279,text,0x00f18791,2);}else ta_menu_text(screen,44,279,lobby.role?"BUSCANDO UN ANFITRIÓN":"ESPERANDO A UN OPONENTE",uiGold,2);
-    if(state==TA_LAN_ERROR)accountFooter("B ATRÁS",NULL);else accountReadyFooter(lobbyStartQueued?"LISTO - ESPERANDO":"PREPÁRATE PARA EMPEZAR","ESPERA AL OPONENTE",publicMode&&publicRoom.haveRoom);}
+   if(state==TA_LAN_SELECT){accountFrame("VERSUS","ELIGE UNA FORMA DE JUGAR");static const char*const names[]={"UNIRSE A LA LAN","CREAR HOST DE LAN","EN LINEA","OPCIONES","JUEGO SIN CONEXION"};for(unsigned i=0;i<5;i++)menuRow(160+i*43,names[i],mainChoice==i);accountFooter("D-PAD MOVER  A SELECCIONAR",NULL);
+   }else{static const char*const names[]={"ELIGE UNA CONEXION","OBTENIENDO DIRECCION DE RED","ESPERANDO A UN JUGADOR","BUSCANDO UNA PARTIDA LAN","COMPROBANDO CONEXION","CONECTADO","CONEXION PERDIDA","ERROR DE RED"};
+    accountFrame(publicMode?"SALA PUBLICA":"CONEXION LAN",publicMode&&accountAuthenticated?ownProfile.name:"RED LOCAL VERSUS");
+    ta_menu_text(screen,44,171,names[state<=TA_LAN_ERROR?state:TA_LAN_ERROR],state==TA_LAN_ERROR?0x00f18791:uiText,3);char text[80];const uint8_t*ip=(const uint8_t*)&localIp;snprintf(text,sizeof text,"TU DIRECCION %u.%u.%u.%u",ip[0],ip[1],ip[2],ip[3]);ta_menu_text(screen,44,224,text,uiMuted,2);
+    if(publicMode&&publicRoom.haveRoom){snprintf(text,sizeof text,"SALA %06lu",(unsigned long)publicRoom.room);ta_menu_text(screen,44,266,text,uiGold,4);ta_menu_text(screen,44,316,lobbyStartQueued?"LISTO - ESPERANDO A UN OPONENTE":"ESPERANDO A QUE SE UNA UN OPONENTE",uiMuted,2);}else if(error){snprintf(text,sizeof text,publicMode&&!publicRoom.havePeer&&error==-10060?"TIEMPO DE ESPERA DEL SERVIDOR DE SALA %d":"ERROR DE CONEXION %d",error);ta_menu_text(screen,44,279,text,0x00f18791,2);}else ta_menu_text(screen,44,279,lobby.role?"BUSCANDO UN ANFITRION":"ESPERANDO A UN OPONENTE",uiGold,2);
+    if(state==TA_LAN_ERROR)accountFooter("B ATRAS",NULL);else accountReadyFooter(lobbyStartQueued?"LISTO - ESPERANDO":"PREPARATE PARA EMPEZAR","ESPERA AL OPONENTE",publicMode&&publicRoom.haveRoom);}
   }
   if(state!=TA_LAN_CONNECTED||error)continue;
   lobby.session.applicationRound=roundState.epoch;
@@ -363,6 +363,6 @@ extern "C" void TA_LanGame_Run(const uint8_t*rom,unsigned bytes){
   }
   if(publicMode&&roundState.peerLeft&&!error)publicRehostRequested=true;
   releaseGame();discardWarm();if(!error)drainRoundControls();leavePublic();ta_vs_udp_close(&transport);
-  if(error){TaMenuPad retry;menuBegin(&retry);for(;;){if(menuRead(&retry)&(0x100|1))break;caption(error==-10060?"CONEXIÓN PERDIDA":"EMPAREJAMIENTO DETENIDO","VOLVER AL MENÚ DE CONEXIÓN");}}
+  if(error){TaMenuPad retry;menuBegin(&retry);for(;;){if(menuRead(&retry)&(0x100|1))break;caption(error==-10060?"CONEXION PERDIDA":"EMPAREJAMIENTO DETENIDO","VOLVER AL MENU DE CONEXION");}}
  }
 }
