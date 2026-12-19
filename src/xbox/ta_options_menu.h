@@ -16,7 +16,7 @@ static void optionsChip(int x,int y,unsigned block,uint32_t color,unsigned size=
  for(unsigned yy=0;yy<5;yy++)for(unsigned xx=0;xx<5;xx++)if(marks[block][yy]&(1u<<(4-xx)))accountRect(left+xx*scale,top+yy*scale,scale,scale,0x00212b3c);
 }
 static void optionsVolumeMenu(){
- static const char*labels[]={"MAESTRO","MUSICA DE MENU/RESULTADOS","AUDIO DEL JUEGO"};unsigned choice=0;TaMenuPad pad;menuBegin(&pad);
+ static const char*labels[]={"MAESTRO","MUSICA DE MENU","AUDIO DEL JUEGO"};unsigned choice=0;TaMenuPad pad;menuBegin(&pad);
  for(;;){unsigned pressed=menuRead(&pad);if(pressed&0x100)return;choice=menuMove(choice,5,pressed);
   if(choice<3&&(pressed&(1u|0xc0u))){int value=(int)TA_Options_Get(choice)+(pressed&0x40?-5:5);if(value<0)value=0;if(value>100)value=100;TA_Options_Set(choice,(unsigned)value);optionsCommit();}
   else if(pressed&1){if(choice==3){TA_Options_ResetVolume();optionsCommit();}else if(choice==4)return;}
@@ -35,7 +35,7 @@ static void optionsEditColors(){
   char sub[80];snprintf(sub,sizeof sub,"%s - %s",TA_Options_SchemeName(scheme),picked<0?"ELIGE DOS PANELES PARA INTERCAMBIAR":"SELECCIONA EL OTRO PANEL");accountFrame("EDITAR COLORES DEL PANEL",sub);
   unsigned first=choice>5?choice-5:0;
   for(unsigned row=0;row<6&&first+row<10;row++){unsigned i=first+row,y=161+row*37;char label[72];
-   if(i<6)snprintf(label,sizeof label,"%s%s",picked==(int)i?"> ":"",shapes[i]);else strcpy(label,i==6?"ROTAR COLORES A LA IZQUIERDA":i==7?"ROTAR COLORES A LA DERECHA":i==8?"RESTABLECER ESQUEMA":"ATRAS");
+   if(i<6)snprintf(label,sizeof label,"%s%s",picked==(int)i?"> ":"",shapes[i]);else strcpy(label,i==6?"ROTAR COLORES A LA IZQUIERDA":i==7?"ROTAR COLORES A LA DERECHA":i==8?"RESTABLECER COLORES":"ATRAS");
    menuRow(y,i<6?"":label,i==choice,2);if(i<6){ta_vs_lan_text_box(screen,58,y,230,14,label,i==choice?uiGold:uiText,2);optionsChip(302,y-3,i,TA_Options_PreviewColor(scheme,i),26);optionsAdjustRegion(row,y,choice-first);}
   }
   accountFooter("A ELEGIR / CAMBIAR  B ATRAS",optionsSaved?"DESPLAZA PARA GIRAR / REINICIAR":optionsSaveStatus());

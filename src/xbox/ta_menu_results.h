@@ -30,7 +30,7 @@ static inline void ta_result_trophy(uint32_t*out,unsigned now,int x,int y){
 }
 static inline void ta_result_banner(uint32_t*out,const char*winner,unsigned y,unsigned now){
  char text[40];bool haveWinner=winner&&winner[0];
- if(haveWinner)snprintf(text,sizeof text,"WINNER: %.16s",winner);else snprintf(text,sizeof text,"REPLAYING ROUND");
+ if(haveWinner)snprintf(text,sizeof text,"GANADOR: %.16s",winner);else snprintf(text,sizeof text,"REPLAYING ROUND");
  unsigned width=(unsigned)strlen(text)*12u-2u,total=width+(haveWinner?42u:0u);int x=(512-(int)total)/2;
  if(haveWinner){ta_result_trophy(out,now,x,(int)y);x+=42;}
  uint32_t ink=haveWinner?0x00f1cb72u:0x00bdc7d5u;

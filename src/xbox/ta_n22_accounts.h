@@ -321,7 +321,7 @@ static void accountRankGuide(void){
  }
 }
 static void accountLadderMenu(void){
- unsigned choice=0;TaMenuPad pad;menuBegin(&pad);const char*items[]={"1V1 CLASIFICATORIA","PARTIDA PARA 3-4 JUGADORES","COMO FUNCIONAN LOS RANGOS DE LOS HUEVOS","ATRAS"};
+ unsigned choice=0;TaMenuPad pad;menuBegin(&pad);const char*items[]={"1V1 CLASIFICATORIA","PARTIDA PARA 3-4 JUGADORES","PUNTOS DE LOS RANGOS","ATRAS"};
  for(;;){unsigned pressed=menuRead(&pad);if(pump(false)||pressed&0x100)return;choice=menuMove(choice,4,pressed);
   if(pressed&1){if(choice==3)return;if(choice==2)accountRankGuide();else{partyLadder=choice==1;accountLadderView();}menuBegin(&pad);}
   accountFrame("TABLAS DE CLASIFICACION","CALIFICACIONES INDEPENDIENTES: SEIS CATEGORIAS DE HUEVOS");for(unsigned i=0;i<4;i++)menuRow(174+i*50,items[i],choice==i,2);accountFooter("A SELECCIONAR  B ATRAS",NULL);
@@ -459,11 +459,11 @@ static int accountBrowser(uint32_t*localIp,uint16_t previous,const uint8_t*rom,u
 }
 static bool accountCharacterMenu(unsigned*value){
  unsigned choice=*value;TaMenuPad pad;menuBegin(&pad);
- for(;;){unsigned pressed=menuRead(&pad);if(pump(false)||roundState.peerLeft||pressed&0x100)return false;choice=menuMove(choice,13,pressed);if(pressed&1){*value=choice;return true;}accountFrame("PERSONAJE","RESALTA UN PERSONAJE Y LUEGO SELECCIONA");unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<13;row++){unsigned i=first+row,y=160+row*35;menuTouchChoice(36,(int)y-6,324,29,row,i==choice);if(i==choice)accountHighlight(35,y-8,324,29);ta_menu_text(screen,46,y,ta_vs_character_name(i),i==choice?uiGold:uiText,2);}ta_vs_preview_draw(&previewAtlas,choice,screen,374,211);accountFooter("D-PAD MOVER  A ELEGIR  B CANCELAR",NULL);}
+ for(;;){unsigned pressed=menuRead(&pad);if(pump(false)||roundState.peerLeft||pressed&0x100)return false;choice=menuMove(choice,13,pressed);if(pressed&1){*value=choice;return true;}accountFrame("PERSONAJE","RESALTA UN PERSONAJE Y SELECCIONA");unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<13;row++){unsigned i=first+row,y=160+row*35;menuTouchChoice(36,(int)y-6,324,29,row,i==choice);if(i==choice)accountHighlight(35,y-8,324,29);ta_menu_text(screen,46,y,ta_vs_character_name(i),i==choice?uiGold:uiText,2);}ta_vs_preview_draw(&previewAtlas,choice,screen,374,211);accountFooter("D-PAD MOVER  A ELEGIR  B CANCELAR",NULL);}
 }
 static bool accountSpeedMenu(unsigned*value){
  unsigned choice=*value-1;TaMenuPad pad;menuBegin(&pad);
- for(;;){unsigned pressed=menuRead(&pad);if(pump(false)||roundState.peerLeft||pressed&0x100)return false;choice=menuMove(choice,10,pressed);if(pressed&1){*value=choice+1;return true;}accountFrame("IGUALAR VELOCIDAD","EL ANFITRION ESTABLECE LA MISMA VELOCIDAD PARA AMBOS.");unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<10;row++){unsigned i=first+row;char text[24];snprintf(text,sizeof text,"VELOCIDAD %u",i+1);unsigned y=160+row*36;menuTouchChoice(36,(int)y-6,440,32,row,i==choice);if(i==choice)accountSelected(y-6,26);ta_menu_text(screen,58,y,text,i==choice?uiGold:uiText,2);}accountFooter("D-PAD MOVER  A ELEGIR  B CANCELAR",NULL);}
+ for(;;){unsigned pressed=menuRead(&pad);if(pump(false)||roundState.peerLeft||pressed&0x100)return false;choice=menuMove(choice,10,pressed);if(pressed&1){*value=choice+1;return true;}accountFrame("VELOCIDAD","EL ANFITRION ESTABLECE LA MISMA VELOCIDAD PARA AMBOS.");unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<10;row++){unsigned i=first+row;char text[24];snprintf(text,sizeof text,"VELOCIDAD %u",i+1);unsigned y=160+row*36;menuTouchChoice(36,(int)y-6,440,32,row,i==choice);if(i==choice)accountSelected(y-6,26);ta_menu_text(screen,58,y,text,i==choice?uiGold:uiText,2);}accountFooter("D-PAD MOVER  A ELEGIR  B CANCELAR",NULL);}
 }
 static void accountFetchPeer(void){memset(&otherProfile,0,sizeof otherProfile);if(publicMode&&accountAuthenticated&&accountCall(9,NULL,0,"OBTENIENDO EL PERFIL DEL OPONENTE")&&accountLink.replyBytes==46)ta_account_profile(&otherProfile,accountLink.reply+2,44);}
 static void accountArm(void){

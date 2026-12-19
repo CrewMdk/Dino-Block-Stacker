@@ -168,12 +168,12 @@ static void prepareNextRound(unsigned budget){
 }
 static void showRoundResult(bool lost,bool inputReady,const char*winnerName){
  menuTouchEnabled=inputReady;bool replay=lost&&peerLost&&!roundState.peerLeft&&!peerQuit;
- TA_Video_SetLanOverlay(NULL,0);accountFrame(replay?"REPETIR RONDA":lost?"PERDISTE":"GANASTE",replay?"CORONACION SIMULTANEA - SIN CAMBIO EN LA CALIFICACION":roundState.peerLeft?"EL OPONENTE SE SALIDO - SU RESULTADO SE MANTIENE":"TU SALA PERMANECE CONECTADA PARA REVANCHAS.");
+ TA_Video_SetLanOverlay(NULL,0);accountFrame(replay?"REPETIR RONDA":lost?"PERDISTE":"GANASTE",replay?"CORONACION SIMULTANEA - SIN CAMBIO EN LA CALIFICACION":roundState.peerLeft?"EL OPONENTE SE SALIDO - SU RESULTADO SE MANTIENE":"TU SALA PERMANECE CONECTADA PARA REVANCHAS");
  ta_result_banner(screen,replay?NULL:winnerName,158,(uint32_t)GetTickCount());
  if(!replay&&publicMode&&accountAuthenticated){char text[80];snprintf(text,sizeof text,"%s  %lu CLASIFICACION",ownProfile.name,(unsigned long)ownProfile.rating);ta_menu_text(screen,44,196,text,uiText,2);snprintf(text,sizeof text,"VICTORIAS %lu   PERDIDAS %lu",(unsigned long)ownProfile.wins,(unsigned long)ownProfile.losses);ta_menu_text(screen,44,219,text,uiMuted,2);ta_menu_text(screen,44,242,reportDone?accountNotice:"CONFIRMANDO RESULTADO CON EL SERVIDOR",uiMuted,2);}
  if(replay){ta_menu_text(screen,58,234,"SE REQUIERE UN GANADOR",uiGold,2);ta_menu_text(screen,58,274,"REINICIANDO CON LA MISMA CONFIGURACION",uiText,2);}
  else if(roundState.peerLeft){ta_menu_text(screen,44,286,"EL OPONENTE ABANDONO LA SALA",uiGold,2);menuRow(362,"VOLVIENDO COMO ANFITRION",true);}
- else{menuRow(286,"REVANCHA",resultChoice==0);menuRow(324,"PERSONAJE Y VELOCIDAD",resultChoice==1);menuRow(362,"DEJA SALA",resultChoice==2);}
+ else{menuRow(286,"PEDIR REVANCHA",resultChoice==0);menuRow(324,"CAMBIAR DE PERSONAJE O VELOCIDAD",resultChoice==1);menuRow(362,"SALIR DE LA SALA",resultChoice==2);}
  accountFooter(inputReady?(replay?"REPRODUCIENDO AUTOMATICAMENTE  B DEJAR":roundState.peerLeft?"A REABRIR SALA  B DEJAR":"D-PAD MOVER  A SELECCIONAR  B DEJAR"):"RESULTADOS - ENTRADA BLOQUEADA TEMPORALMENTE",replay?"MISMAS CONFIGURACIONES - GANADOR REQUERIDO":roundState.localVote?"REVANCHA SOLICITADA - ESPERANDO":roundState.peerVote?"EL OPONENTE QUIERE OTRA RONDA":"ELIGE TU PROXIMO ENCUENTRO");menuTouchEnabled=true;
 }
 static void drainRoundControls(void){uint32_t begin=GetTickCount();while(ta_vs_pending(&lobby.session)&&!roundState.peerLeft&&(uint32_t)(GetTickCount()-begin)<1500){if(pump(false))break;caption("ABANDONANDO LA PARTIDA","ESPERANDO LA CONFIRMACION DEL PAR",true);}}

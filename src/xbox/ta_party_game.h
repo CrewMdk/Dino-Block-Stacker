@@ -71,11 +71,11 @@ static void partySpeedInput(unsigned pressed){
 static void partyTouchSpeed(int y=158);
 static void partyResults(bool win,bool armed,const char*winnerName){
  menuTouchEnabled=armed;
- accountFrame(win?"GANADOR":winnerName?"LA PARTIDA TERMINO":"REPETIR PARTIDA",!winnerName?"SIMULTANEOUS TOP-OUT - NO RATING CHANGE":party.ranked?"PARTY RATING RECORDED":"PARTIDA CASUAL - REVANCHA EN LA MISMA SALA");
+ accountFrame(win?"GANASTE":winnerName?"LA PARTIDA TERMINO":"REPETIR PARTIDA",!winnerName?"SIMULTANEOUS TOP-OUT - NO RATING CHANGE":party.ranked?"PARTY RATING RECORDED":"PARTIDA CASUAL - REVANCHA EN LA MISMA SALA");
  ta_result_banner(screen,winnerName,158,(uint32_t)GetTickCount());
  char text[80];snprintf(text,sizeof text,"VELOCIDAD %u  IZQ./DER. %s",party.speed,party.self==party.host?"CAMBIAR":"PEDIR");ta_vs_lan_text_box(screen,96,201,320,14,text,uiGold,2);partyTouchSpeed(201);
  for(unsigned seat=0;seat<4;seat++)if(party.members&(1u<<seat)){
-  const char*status=!(party.present&(1u<<seat))?"LEFT ROOM":party.ready&(1u<<seat)?"QUIERE LA REVANCHA":"DECIDIENDO";
+  const char*status=!(party.present&(1u<<seat))?"LEFT ROOM":party.ready&(1u<<seat)?"QUIERE REVANCHA":"DECIDIENDO";
   snprintf(text,sizeof text,"%-8s %s%s",party.names[seat],status,seat==party.host?" ANFITRION":"");ta_menu_text(screen,58,224+seat*34,text,seat==party.self?uiGold:uiText,2);
   if(party.speedRequests[seat]){snprintf(text,sizeof text,"PEDIR VELOCIDAD %u",party.speedRequests[seat]);ta_menu_text(screen,170,241+seat*34,text,uiMuted,2);}
  }
@@ -223,7 +223,7 @@ static void runParty(const uint8_t*rom,unsigned bytes,uint32_t joinRoom=0,int ho
    for(unsigned s=0;s<4;s++){snprintf(text,sizeof text,"%u %-8s %s%s",s+1,party.members&(1u<<s)?party.names[s]:"LIBRE",party.ready&(1u<<s)?"LISTO":"ESPERANDO",s==party.host?" ANFITRION":"");ta_menu_text(screen,58,185+s*40,text,s==party.self?uiGold:uiText,2);}
    if(party.mode){ta_menu_text(screen,44,345,"HIGHLIGHT WHO RECEIVES YOUR JUNK",uiGold,2);char hint[80];snprintf(hint,sizeof hint,"RIGHT STICK OR %s",controlPhysical(TA_Controls_Get(0,7)));ta_menu_text(screen,44,366,hint,uiMuted,2);}
    for(unsigned seat=0;seat<4;seat++)if(party.speedRequests[seat]){snprintf(text,sizeof text,"VELOCIDAD %u?",party.speedRequests[seat]);ta_menu_text(screen,350,202+seat*40,text,uiGold,2);}
-   accountReadyFooter((party.flags&1u)?"NO LISTO":"LISTO",party.self==party.host?"L/R CAMBIAR VELOCIDAD":"L/R SOLICITAR VELOCIDAD",true);
+   accountReadyFooter((party.flags&1u)?"NO LISTO":"LISTO",party.self==party.host?"L/R CAMBIAR VELOCIDAD":"IZQ./DER. SOLICITAR VELOCIDAD",true);
   }
  }
  partyClose();leavePublic();ta_vs_udp_close(&transport);
