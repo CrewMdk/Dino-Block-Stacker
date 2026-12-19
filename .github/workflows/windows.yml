@@ -17,21 +17,38 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+          cache: 'pip'
 
       - name: Setup MSVC developer environment
         uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
 
-      - name: Install LLVM, CMake and Ninja
+      - name: Cache LLVM, Ninja and build outputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            C:\tools\llvm
+            C:\tools\ninja
+            out
+          key: win-x64-${{ runner.os }}-${{ hashFiles('BUILD_DINO_PC.ps1', 'CMakeLists.txt', '**/CMakeLists.txt') }}
+          restore-keys: |
+            win-x64-${{ runner.os }}-
+
+      - name: Install LLVM and Ninja only if missing
         shell: pwsh
         run: |
-          choco install llvm ninja cmake --no-progress -y --limit-output
+          if (-not (Get-Command clang-cl -ErrorAction SilentlyContinue) -and -not (Test-Path "C:\tools\llvm\bin\clang-cl.exe")) {
+            choco install llvm --install-args 'ADD_TO_PATH=System' --no-progress -y --limit-output
+          }
+          if (-not (Get-Command ninja -ErrorAction SilentlyContinue) -and -not (Test-Path "C:\tools\ninja\ninja.exe")) {
+            choco install ninja --no-progress -y --limit-output
+          }
 
       - name: Build Dino Block Stacker
         shell: pwsh
         run: |
-          $env:Path = "C:\Program Files\LLVM\bin;C:\Program Files\CMake\bin;$env:Path"
+          $env:Path = "C:\tools\llvm\bin;C:\tools\ninja;C:\Program Files\LLVM\bin;$env:Path"
           powershell -NoProfile -ExecutionPolicy Bypass -File .\BUILD_DINO_PC.ps1
 
       - name: Upload Windows artifacts
