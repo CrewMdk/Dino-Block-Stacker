@@ -114,7 +114,7 @@ static bool accountCall(unsigned command,const void*data,unsigned bytes,const ch
   if(pump(false)||(accountMenuExtraTick&&accountMenuExtraTick())){accountLink.pending=0;strcpy(accountNotice,"ROOM SERVER UNAVAILABLE");return false;}
   if(!accountLink.pending)break;
   TA_Input_Poll(pads);unsigned pressed=pads[0]&~previous;previous=pads[0];int ignoredTouch=0;pressed|=TA_Menu_Read(&ignoredTouch)&0x100u;if(pressed&0x100){accountLink.pending=0;accountLastStatus=-2;return false;}
-  if(quiet)TA_Video_Submit((const uint8_t*)screen);else{accountFrame(label,"SECURE ACCOUNT CONNECTION");ta_menu_text(screen,44,230,"PLEASE WAIT",uiText,3);accountFooter("B CANCEL",NULL);}
+  if(quiet)TA_Video_Submit((const uint8_t*)screen);else{accountFrame(label,"SECURE ACCOUNT CONNECTION");ta_menu_text(screen,44,230,"PLEASE WAIT",uiText,3);accountFooter("B CANCELAR",NULL);}
  }
  if(accountLink.pending){accountLink.pending=0;strcpy(accountNotice,"SERVER TIMEOUT - PLEASE RETRY");return false;}
  if(accountLink.replyBytes<2||accountLink.reply[0]!=command){strcpy(accountNotice,"INVALID SERVER RESPONSE");return false;}
@@ -133,7 +133,7 @@ static void menuRow(unsigned y,const char*label,bool selected,unsigned scale=3){
  if(selected)accountSelected((int)y-6,(int)h+12);
  ta_vs_lan_text_box(screen,58,(int)y,TA_MENU_RIGHT-58,(int)h,label,selected?uiGold:uiText,(int)scale);
 }
-static void menuActions(const char*const*labels,unsigned count,unsigned selected,bool submit=true,const char*hint="D-PAD CHOOSE  A SELECT  B BACK"){
+static void menuActions(const char*const*labels,unsigned count,unsigned selected,bool submit=true,const char*hint="D-PAD CHOOSE  A SELECCIONAR  B BACK"){
  if(!count)return;unsigned width=(TA_MENU_RIGHT-TA_MENU_LEFT)/count;
  for(unsigned i=0;i<count;i++){int x=TA_MENU_LEFT+(int)(i*width);
   menuTouchChoice(x,404,(int)width-4,24,menuTouchRowIndex++,i==selected);
@@ -161,9 +161,9 @@ static bool accountConfirmLeave(const char*detail,int (*tick)(void)=NULL,int*sta
   if(status){if(statusOut)*statusOut=status;return false;}
   if(pressed&0x100u)return false;choice=menuMove(choice,2,pressed);
   if(pressed&1u)return choice==1;
-  accountFrame("LEAVE LOBBY?",detail?detail:"CONFIRM BEFORE DISCONNECTING");
-  menuRow(212,"STAY IN LOBBY",choice==0,3);menuRow(276,"LEAVE LOBBY",choice==1,3);
-  accountFooter("A SELECT     B STAY","THE ROOM STAYS CONNECTED UNTIL CONFIRMED");
+  accountFrame("¿SALIR DEL LOBBY?",detail?detail:"CONFIRM BEFORE DISCONNECTING");
+  menuRow(212,"QUEDARSE EN EL LOBBY",choice==0,3);menuRow(276,"SALIR DEL LOBBY",choice==1,3);
+  accountFooter("A SELECCIONAR     B QUEDARSE","LA SALA PERMANECE CONECTADA HASTA QUE SE CONFIRME");
  }
 }
 extern "C" int TA_Lobby_Active(void){return taLobbyUiTick!=NULL;}
@@ -191,7 +191,7 @@ static bool accountKeyboard(const char*title,const char*label,char*out,unsigned 
   if(((pressed&8)||((pressed&1)&&key==39))&&length>=minimum){memcpy(out,value,length+1);memset(value,0,sizeof value);return true;}
   char hint[80];snprintf(hint,sizeof hint,"%u TO %u CHARACTERS%s",minimum,maximum,password?" - PASSWORD HIDDEN":" - A-Z 0-9 - _");accountFrame(title,hint);char shown[40]={0};if(password)memset(shown,'X',length);else memcpy(shown,value,length);ta_menu_text(screen,42,156,label,uiMuted,2);ta_menu_text(screen,42,179,shown,uiText,3);
   for(unsigned k=0;k<40;k++){unsigned x=48+(k%8)*54,y=224+(k/8)*30;menuTouchAction(x-5,y-7,52,26,0x1000001u|(k<<16));if(k==key)accountHighlight(x-5,y-7,52,26);char ch[2]={k<38?keys[k]:' ',0};ta_vs_lan_text_box(screen,x,y,44,14,k==38?"DEL":k==39?"DONE":ch,k==key?uiGold:uiText,2);}
-  accountFooter("D-PAD MOVE  A SELECT  B CANCEL","DEL: ERASE   DONE: CONTINUE");
+  accountFooter("D-PAD MOVER  A SELECCIONAR  B CANCELAR","DEL: ERASE   DONE: CONTINUE");
  }
 }
 static bool accountAuthenticate(unsigned command,const char*name,const void*credential){
@@ -206,7 +206,7 @@ static bool accountAuthenticate(unsigned command,const char*name,const void*cred
 static void accountRemoveMenu(void){
  unsigned selected=profileActive;TaMenuPad pad;menuBegin(&pad);for(;;){unsigned pressed=menuRead(&pad);if(pump(false)||pressed&0x100)return;selected=menuMove(selected,profileCount+1,pressed);
   if(pressed&1){if(selected==profileCount)return;if(accountAuthenticated&&!strcmp(ownProfile.name,savedProfiles[selected].name)){accountAuthenticated=false;memset(&ownProfile,0,sizeof ownProfile);}for(unsigned i=selected;i+1<profileCount;i++)savedProfiles[i]=savedProfiles[i+1];memset(&savedProfiles[--profileCount],0,sizeof savedProfiles[0]);if(profileActive==selected)profileActive=0;else if(profileActive>selected)profileActive--;if(profileActive>=profileCount)profileActive=0;accountProfiles(true);strcpy(accountNotice,"REMOVED FROM THIS XBOX ONLY");return;}
-  accountFrame("REMOVE LOCAL PROFILE","ONLINE ACCOUNT AND STATS WILL BE KEPT");unsigned first=selected>5?selected-5:0;for(unsigned row=0;row<6&&first+row<profileCount+1;row++){unsigned i=first+row;menuRow(160+row*36,i<profileCount?savedProfiles[i].name:"BACK",i==selected);}accountFooter("D-PAD MOVE  A REMOVE  B BACK",NULL);
+  accountFrame("REMOVE LOCAL PROFILE","ONLINE ACCOUNT AND STATS WILL BE KEPT");unsigned first=selected>5?selected-5:0;for(unsigned row=0;row<6&&first+row<profileCount+1;row++){unsigned i=first+row;menuRow(160+row*36,i<profileCount?savedProfiles[i].name:"BACK",i==selected);}accountFooter("D-PAD MOVER  A REMOVE  B BACK",NULL);
  }
 }
 static void accountProfileMenu(void){
@@ -229,7 +229,7 @@ static void accountProfileMenu(void){
   }
   accountFrame("PROFILES",accountNotice);unsigned first=selected>5?selected-5:0;
   for(unsigned row=0;row<6&&first+row<profileCount+4;row++){unsigned i=first+row;char text[64];if(i<profileCount)snprintf(text,sizeof text,"%s%s",savedProfiles[i].name,accountAuthenticated&&!strcmp(ownProfile.name,savedProfiles[i].name)?" - ACTIVE":"");else strcpy(text,i==profileCount?"CREATE PROFILE":i==profileCount+1?"SIGN IN / RECOVER":i==profileCount+2?"REMOVE LOCAL PROFILE":"BACK");menuRow(160+row*36,text,i==selected);}
-  accountFooter("D-PAD MOVE  A SELECT  B BACK","SAVED PROFILES SIGN IN AUTOMATICALLY");
+  accountFooter("D-PAD MOVER  A SELECCIONAR  B BACK","SAVED PROFILES SIGN IN AUTOMATICALLY");
  }
 }
 #include "ta_n22_community.h"
@@ -324,7 +324,7 @@ static void accountLadderMenu(void){
  unsigned choice=0;TaMenuPad pad;menuBegin(&pad);const char*items[]={"1V1 RANKED","PARTY 3-4 PLAYERS","HOW EGG RANKS WORK","BACK"};
  for(;;){unsigned pressed=menuRead(&pad);if(pump(false)||pressed&0x100)return;choice=menuMove(choice,4,pressed);
   if(pressed&1){if(choice==3)return;if(choice==2)accountRankGuide();else{partyLadder=choice==1;accountLadderView();}menuBegin(&pad);}
-  accountFrame("LEADERBOARDS","INDEPENDENT RATINGS - SIX EGG RANKS");for(unsigned i=0;i<4;i++)menuRow(174+i*50,items[i],choice==i,2);accountFooter("A SELECT  B BACK",NULL);
+  accountFrame("LEADERBOARDS","INDEPENDENT RATINGS - SIX EGG RANKS");for(unsigned i=0;i<4;i++)menuRow(174+i*50,items[i],choice==i,2);accountFooter("A SELECCIONAR  B BACK",NULL);
  }
 }
 static void accountStatsMenu(void){communityMyProfileMenu();}
@@ -396,7 +396,7 @@ static int accountHostPublicMenu(void){
  for(;;){unsigned pressed=menuRead(&pad);if(pump(false))return -10060;if(pressed&0x100)return 1;if(publicRoom.haveRoom)return 0;choice=menuMove(choice,4,pressed);
   if(pressed&1){if(choice==3)return 1;if(choice){if(accountEnsure()){publicPartyJoinRoom=0;publicPartyHostMode=(int)choice-1;return 3;}menuBegin(&pad);continue;}if(accountEnsure()){lobby.role=0;ta_vs_public_host(&publicRoom);return 1;}menuBegin(&pad);}
   accountFrame("HOST PUBLIC ROOM","CHOOSE YOUR MATCH TYPE");for(unsigned i=0;i<4;i++)menuRow(160+i*54,items[i],i==choice,2);
-  accountFooter("D-PAD MOVE  A HOST  B BACK","PARTY RANKS REQUIRE 3 VERIFIED ACCOUNTS");
+  accountFooter("D-PAD MOVER  A HOST  B BACK","PARTY RANKS REQUIRE 3 VERIFIED ACCOUNTS");
  }
 }
 #include "ta_n22_social.h"
@@ -414,7 +414,7 @@ static int accountPublicRoomsMenu(void){
   }
   accountFrame("PUBLIC ROOMS",publicRoom.mode==TA_PUB_HOST?"CREATING ROOM":"BROWSE OR HOST A MATCH");
   for(unsigned i=0;i<3;i++)menuRow(172+i*62,items[i],i==choice);
-  accountFooter("D-PAD MOVE  A SELECT  B BACK",NULL);
+  accountFooter("D-PAD MOVER  A SELECCIONAR  B BACK",NULL);
  }
 }
 static int accountBrowser(uint32_t*localIp,uint16_t previous,const uint8_t*rom,unsigned bytes){
@@ -454,16 +454,16 @@ static int accountBrowser(uint32_t*localIp,uint16_t previous,const uint8_t*rom,u
   accountFrame("ONLINE",sub);
   unsigned first=choice>5?choice-5:0;for(unsigned r=0;r<6&&first+r<7;r++)menuRow(160+r*36,items[first+r],choice==first+r,2);
 
-  accountFooter("D-PAD MOVE  A SELECT  B BACK",NULL);
+  accountFooter("D-PAD MOVER  A SELECCIONAR  B BACK",NULL);
  }
 }
 static bool accountCharacterMenu(unsigned*value){
  unsigned choice=*value;TaMenuPad pad;menuBegin(&pad);
- for(;;){unsigned pressed=menuRead(&pad);if(pump(false)||roundState.peerLeft||pressed&0x100)return false;choice=menuMove(choice,13,pressed);if(pressed&1){*value=choice;return true;}accountFrame("CHARACTER","HIGHLIGHT A CHARACTER THEN SELECT");unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<13;row++){unsigned i=first+row,y=160+row*35;menuTouchChoice(36,(int)y-6,324,29,row,i==choice);if(i==choice)accountHighlight(35,y-8,324,29);ta_menu_text(screen,46,y,ta_vs_character_name(i),i==choice?uiGold:uiText,2);}ta_vs_preview_draw(&previewAtlas,choice,screen,374,211);accountFooter("D-PAD MOVE  A CHOOSE  B CANCEL",NULL);}
+ for(;;){unsigned pressed=menuRead(&pad);if(pump(false)||roundState.peerLeft||pressed&0x100)return false;choice=menuMove(choice,13,pressed);if(pressed&1){*value=choice;return true;}accountFrame("CHARACTER","HIGHLIGHT A CHARACTER THEN SELECT");unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<13;row++){unsigned i=first+row,y=160+row*35;menuTouchChoice(36,(int)y-6,324,29,row,i==choice);if(i==choice)accountHighlight(35,y-8,324,29);ta_menu_text(screen,46,y,ta_vs_character_name(i),i==choice?uiGold:uiText,2);}ta_vs_preview_draw(&previewAtlas,choice,screen,374,211);accountFooter("D-PAD MOVER  A CHOOSE  B CANCELAR",NULL);}
 }
 static bool accountSpeedMenu(unsigned*value){
  unsigned choice=*value-1;TaMenuPad pad;menuBegin(&pad);
- for(;;){unsigned pressed=menuRead(&pad);if(pump(false)||roundState.peerLeft||pressed&0x100)return false;choice=menuMove(choice,10,pressed);if(pressed&1){*value=choice+1;return true;}accountFrame("MATCH SPEED","THE HOST SETS THE SAME SPEED FOR BOTH");unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<10;row++){unsigned i=first+row;char text[24];snprintf(text,sizeof text,"SPEED %u",i+1);unsigned y=160+row*36;menuTouchChoice(36,(int)y-6,440,32,row,i==choice);if(i==choice)accountSelected(y-6,26);ta_menu_text(screen,58,y,text,i==choice?uiGold:uiText,2);}accountFooter("D-PAD MOVE  A CHOOSE  B CANCEL",NULL);}
+ for(;;){unsigned pressed=menuRead(&pad);if(pump(false)||roundState.peerLeft||pressed&0x100)return false;choice=menuMove(choice,10,pressed);if(pressed&1){*value=choice+1;return true;}accountFrame("MATCH SPEED","THE HOST SETS THE SAME SPEED FOR BOTH");unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<10;row++){unsigned i=first+row;char text[24];snprintf(text,sizeof text,"SPEED %u",i+1);unsigned y=160+row*36;menuTouchChoice(36,(int)y-6,440,32,row,i==choice);if(i==choice)accountSelected(y-6,26);ta_menu_text(screen,58,y,text,i==choice?uiGold:uiText,2);}accountFooter("D-PAD MOVER  A CHOOSE  B CANCELAR",NULL);}
 }
 static void accountFetchPeer(void){memset(&otherProfile,0,sizeof otherProfile);if(publicMode&&accountAuthenticated&&accountCall(9,NULL,0,"GETTING OPPONENT PROFILE")&&accountLink.replyBytes==46)ta_account_profile(&otherProfile,accountLink.reply+2,44);}
 static void accountArm(void){
@@ -491,8 +491,8 @@ static void accountRenderOptions(bool ready){
  ta_n17_panel(36,298,440,97);ta_menu_text(screen,46,307,publicMode&&otherProfile.name[0]?otherProfile.name:"OPPONENT",0x00b5a1ff,2);ta_menu_text(screen,46,330,peerSettings?ta_vs_character_name(peerCharacter):"CHOOSING CHARACTER",uiText,2);ta_menu_text(screen,46,367,peerReady?"READY":"CHOOSING",peerReady?0x0096e3b2:uiMuted,2);if(peerSettings)ta_vs_preview_draw_size(&previewAtlas,peerCharacter,screen,390,302,80);
  menuTouchChoice(36,404,224,22,2,optionChoice==2);menuTouchChoice(358,404,118,22,3,optionChoice==3);
  if(optionChoice==2)accountHighlight(36,404,224,22);if(optionChoice==3)accountHighlight(358,404,118,22);
- accountButtonLine(44,TA_MENU_FOOTER_PRIMARY,ready?"READY - WAITING":"START READY");accountButtonLine(380,TA_MENU_FOOTER_PRIMARY,"B BACK");
- accountButtonLine(36,TA_MENU_FOOTER_SECONDARY,"A SELECT");if(publicMode)accountChatHint(TA_MENU_FOOTER_SECONDARY);
+ accountButtonLine(44,TA_MENU_FOOTER_PRIMARY,ready?"READY - WAITING":"START READY");accountButtonLine(380,TA_MENU_FOOTER_PRIMARY,"B ATRAS");
+ accountButtonLine(36,TA_MENU_FOOTER_SECONDARY,"A SELECCIONAR");if(publicMode)accountChatHint(TA_MENU_FOOTER_SECONDARY);
 }
 
 static const char*controlPhysical(unsigned mask){
@@ -506,7 +506,7 @@ static const char*controlPhysical(unsigned mask){
  for(unsigned i=0;i<14;i++)if(mask&bits[i]){if(text[0])strcat(text,"/");if(strlen(text)+strlen(names[i])<sizeof text-1)strcat(text,names[i]);}return text;
 }
 static void accountControlsMenu(void){
- static const char*actions[]={"UP","DOWN","LEFT","RIGHT","SWAP","RAISE","PAUSE","TARGET"};
+ static const char*actions[]={"UP","DOWN","LEFT","RIGHT","INTERCAMBIAR","SUBIR","PAUSA","OBJETIVO"};
  unsigned player=0,choice=0;int binding=-1;bool released=false,saved=true;TaMenuPad pad;menuBegin(&pad);
  for(;;){uint16_t raw[2];TA_Input_Poll(raw);unsigned pressed=menuUpdate(&pad,raw[0]);
   if(binding>=0){unsigned value=raw[player];if(value&0x4000u)value=(value&~0x4000u)|0x1000u;if(!value)released=true;
@@ -516,11 +516,11 @@ static void accountControlsMenu(void){
    if(pressed&0x100)return;choice=menuMove(choice,11,pressed);
    if(pressed&1){if(choice==0)player^=1;else if(choice<=8){binding=(int)choice-1;released=false;}else if(choice==9){TA_Controls_Reset(player);saved=TA_Controls_Save();}else return;}
   }
-  char title[48];snprintf(title,sizeof title,"CONTROLS - PLAYER %u",player+1);accountFrame(title,"GAMEPLAY BINDS - MENU BUTTONS STAY A/B");
+  char title[48];snprintf(title,sizeof title,"CONTROLES - JUGADOR %u",player+1);accountFrame(title,"CONTROLES DE JUEGO - LOS BOTONES DEL MENU PERMANECEN EN LAS TECLAS A/B");
   unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<11;row++){unsigned i=first+row;char label[80];
-   if(i==0)snprintf(label,sizeof label,"EDIT PLAYER %u",player+1);else if(i<=8)snprintf(label,sizeof label,"%-10s %s",actions[i-1],controlPhysical(TA_Controls_Get(player,i-1)));else strcpy(label,i==9?"RESET TO DEFAULTS":"BACK");menuRow(160+row*36,label,i==choice,2);
+   if(i==0)snprintf(label,sizeof label,"EDITAR JUGADOR %u",player+1);else if(i<=8)snprintf(label,sizeof label,"%-10s %s",actions[i-1],controlPhysical(TA_Controls_Get(player,i-1)));else strcpy(label,i==9?"RESTABLECER A LOS VALORES PREDETERMINADOS":"ATRAS");menuRow(160+row*36,label,i==choice,2);
   }
-  accountFooter(binding>=0?"B CANCEL BINDING":"A REBIND  B BACK",binding>=0?"BACK BUTTON CANCELS BINDING":saved?"SAVED ON THIS DEVICE":"SAVE FAILED - ACTIVE THIS SESSION");
+  accountFooter(binding>=0?"B CANCELAR VINCULACION":"A REEMPLAZAR  B ATRAS",binding>=0?"EL BOTON ATRAS CANCELA LA ASIGNACION":saved?"GUARDADO EN ESTE DISPOSITIVO":"SAVE FAILED - ACTIVE THIS SESSION");
  }
 }
 #include "ta_options_menu.h"
