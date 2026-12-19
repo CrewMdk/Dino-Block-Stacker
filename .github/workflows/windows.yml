@@ -18,12 +18,15 @@ jobs:
         with:
           python-version: '3.10'
 
+      - name: Setup MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
       - name: Install LLVM, CMake and Ninja
         shell: pwsh
         run: |
-          winget install --id LLVM.LLVM -e --accept-source-agreements --accept-package-agreements --silent
-          winget install --id Kitware.CMake -e --accept-source-agreements --accept-package-agreements --silent
-          winget install --id Ninja-build.Ninja -e --accept-source-agreements --accept-package-agreements --silent
+          choco install llvm ninja cmake --no-progress -y --limit-output
 
       - name: Build Dino Block Stacker
         shell: pwsh
