@@ -53,7 +53,8 @@ jobs:
       - name: Inspect and fix embedded manifest if needed
         shell: pwsh
         run: |
-          $dir = "out\DinoBlockStackerPC\Windows-x64"
+          $pkgDir = "out\DinoBlockStackerPC"
+          $dir = Join-Path $pkgDir "Windows-x64"
           $exe = Join-Path $dir "DinoBlockStacker.exe"
           $raw = Join-Path $dir "embedded.manifest"
 
@@ -64,18 +65,30 @@ jobs:
           }
 
           Get-Content $raw
-          $xml = Get-Content $raw -Raw
 
-          if ($xml -match '<requestedExecutionLevel(?![^>]*\blevel=)') {
-            Write-Host "Fixing missing level attribute in embedded manifest..."
-            $fixedXml = [regex]::Replace(
-              $xml,
-              '<requestedExecutionLevel(?![^>]*\blevel=)',
-              '<requestedExecutionLevel level="asInvoker"'
-            )
+          $repoManifest = "pc_port\dino.manifest"
+          if (Test-Path $repoManifest) {
+            Write-Host "Re-embedding clean $repoManifest into $exe..."
+            & mt.exe -nologo -updateresource:"$exe;#1" -manifest:"$repoManifest"
+          } else {
+            $xml = Get-Content $raw -Raw
+            $fixedXml = $xml -replace 'ms_asmv1:', '' -replace '<ms_asmv1:trustInfo[^>]*>', '<trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">' -replace '</ms_asmv1:trustInfo>', '</trustInfo>' -replace '<ms_asmv1:security>', '<security>' -replace '</ms_asmv1:security>', '</security>' -replace '<ms_asmv1:requestedPrivileges>', '<requestedPrivileges>' -replace '</ms_asmv1:requestedPrivileges>', '</requestedPrivileges>' -replace '<requestedExecutionLevel(?![^>]*\blevel=)', '<requestedExecutionLevel level="asInvoker"'
             $fixed = Join-Path $dir "fixed.manifest"
             [System.IO.File]::WriteAllText($fixed, $fixedXml, [System.Text.UTF8Encoding]::new($false))
             & mt.exe -nologo -updateresource:"$exe;#1" -manifest:"$fixed"
+          }
+
+          # Actualizar el ZIP generado por BUILD_DINO_PC.ps1 para que no lleve el .exe anterior
+          $zip = Get-ChildItem -Path $pkgDir -Filter "*.zip" | Select-Object -First 1
+          if ($zip) {
+            Write-Host "Updating $($zip.FullName) with patched DinoBlockStacker.exe..."
+            $stage = Join-Path $env:TEMP "dino_zip_patch"
+            Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
+            Expand-Archive -LiteralPath $zip.FullName -DestinationPath $stage -Force
+            Copy-Item -LiteralPath $exe -Destination (Join-Path $stage "DinoBlockStacker.exe") -Force
+            Remove-Item -LiteralPath $zip.FullName -Force
+            Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip.FullName -Force
+            Copy-Item -LiteralPath $zip.FullName -Destination (Join-Path $dir $zip.Name) -Force
           }
 
       - name: Upload Windows artifacts
