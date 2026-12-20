@@ -17,7 +17,7 @@ static const uint32_t optionsColors[6][6]={
  {0x17a99a,0x83edbc,0x70d8ff,0xf3ce58,0x3764d8,0xa77be8},
  {0xff5d9e,0xa6e848,0x29d8dc,0xffdb4b,0x5073ff,0xc861eb},
  {0xff3434,0x32df4b,0x29e7ff,0xffee26,0x376bff,0xff942b}};
-extern "C" const char*TA_Options_SchemeName(unsigned s){static const char*names[]={"CLASSIC","PASTEL","SUNSET","OCEAN","CANDY","HIGH CONTRAST"};return s<6?names[s]:"CLASSIC";}
+extern "C" const char*TA_Options_SchemeName(unsigned s){static const char*names[]={"CLASICO","PASTEL","SUNSET","OCEAN","CANDY","HIGH CONTRAST"};return s<6?names[s]:"CLASICO";}
 static uint32_t optionsHash(const unsigned char*p,unsigned n){uint32_t h=2166136261u;while(n--)h=(h^*p++)*16777619u;return h;}
 static void optionsPalette(){
  static const unsigned base[]={0xa2,0xa5,0xa8,0xab,0xb5,0xb8};unsigned s=optionsValue[TA_OPT_SCHEME];bool same=true;
