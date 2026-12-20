@@ -6,13 +6,11 @@ public final class ControllerMap {
 
     public static int keyBit(int k) {
         switch (k) {
-            case MotionEvent.AXIS_HAT_Y:
             case KeyEvent.KEYCODE_DPAD_UP:
                 return 0x10;
             case KeyEvent.KEYCODE_DPAD_DOWN:
                 return 0x20;
             case KeyEvent.KEYCODE_DPAD_LEFT:
-            case MotionEvent.AXIS_HAT_X:
                 return 0x40;
             case KeyEvent.KEYCODE_DPAD_RIGHT:
                 return 0x80;
