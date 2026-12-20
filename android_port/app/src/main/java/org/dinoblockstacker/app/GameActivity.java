@@ -593,16 +593,75 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         );
     }
 
+    /** Prioridad: physical + sticks > physical > virtual */
+    private static int devicePriority(InputDevice d) {
+        if (d == null) return 0;
+        int p = 0;
+        if (!d.isVirtual()) p += 10;
+        // Tiene sticks analógicos → es un gamepad real, no el remoto de TV
+        if (d.getMotionRange(MotionEvent.AXIS_X) != null ||
+            d.getMotionRange(MotionEvent.AXIS_Y) != null) {
+            p += 5;
+        }
+        return p;
+    }
+
+    private void reassignSlots() {
+        // Ordenar los pads actuales por prioridad del dispositivo (mayor primero)
+        List<Map.Entry<Integer, Pad>> list = new ArrayList<>(pads.entrySet());
+        list.sort((a, b) -> {
+            InputDevice da = InputDevice.getDevice(a.getKey());
+            InputDevice db = InputDevice.getDevice(b.getKey());
+            return Integer.compare(devicePriority(db), devicePriority(da));
+        });
+
+        boolean[] used = new boolean[2];
+        for (Map.Entry<Integer, Pad> e : list) {
+            int slot = !used[0] ? 0 : !used[1] ? 1 : -1;
+            if (slot < 0) {
+                pads.remove(e.getKey());   // no hay más slots
+                continue;
+            }
+            e.getValue().slot = slot;
+            used[slot] = true;
+        }
+    }
+
     private Pad pad(int id) {
         Pad p = pads.get(id);
         if (p != null) return p;
+
+        InputDevice d = InputDevice.getDevice(id);
+        if (!controller(d)) return null;
+
+        // Contar cuántos slots quedan
         boolean[] used = new boolean[2];
         for (Pad q : pads.values()) used[q.slot] = true;
-        int slot = !used[0] ? 0 : !used[1] ? 1 : -1;
-        if (slot < 0) return null;
-        p = new Pad(slot);
+        int free = (!used[0] ? 1 : 0) + (!used[1] ? 1 : 0);
+        if (free == 0) return null;
+
+        p = new Pad(-1);          // slot temporal
         pads.put(id, p);
+        reassignSlots();          // asigna el mejor slot según prioridad
         return p;
+    }
+
+    @Override
+    public void onInputDeviceAdded(int id) {
+        InputDevice d = InputDevice.getDevice(id);
+        if (controller(d)) {
+            pad(id);              // reassignSlots se llama dentro
+        }
+        if (touch != null) updateTouch();
+    }
+
+    @Override
+    public void onInputDeviceRemoved(int id) {
+        if (pads.remove(id) != null) {
+            reassignSlots();
+            sendInputs();
+        }
+        updateTouch();
     }
 
     private void sendInputs() {
