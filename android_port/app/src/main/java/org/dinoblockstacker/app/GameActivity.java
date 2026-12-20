@@ -646,24 +646,6 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         return p;
     }
 
-    @Override
-    public void onInputDeviceAdded(int id) {
-        InputDevice d = InputDevice.getDevice(id);
-        if (controller(d)) {
-            pad(id);              // reassignSlots se llama dentro
-        }
-        if (touch != null) updateTouch();
-    }
-
-    @Override
-    public void onInputDeviceRemoved(int id) {
-        if (pads.remove(id) != null) {
-            reassignSlots();
-            sendInputs();
-        }
-        updateTouch();
-    }
-
     private void sendInputs() {
         nativeTouchButtons(touchMask);
         int[] mask = { 0, 0 };
@@ -703,14 +685,19 @@ public final class GameActivity extends Activity implements InputManager.InputDe
 
     @Override
     public void onInputDeviceAdded(int id) {
-        if (controller(InputDevice.getDevice(id))) pad(id);
+        InputDevice d = InputDevice.getDevice(id);
+        if (controller(d)) {
+            pad(id);              // reassignSlots se llama dentro
+        }
         if (touch != null) updateTouch();
     }
 
     @Override
     public void onInputDeviceRemoved(int id) {
-        pads.remove(id);
-        sendInputs();
+        if (pads.remove(id) != null) {
+            reassignSlots();
+            sendInputs();
+        }
         updateTouch();
     }
 
