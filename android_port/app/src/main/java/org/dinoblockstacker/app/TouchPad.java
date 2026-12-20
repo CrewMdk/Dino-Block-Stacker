@@ -103,8 +103,8 @@ public final class TouchPad extends View {
         add("right", "RIGHT", 0x80, cx + unit, cy, unit, unit, w, h);
         add("a", "A", 1, right, cy + unit, unit, unit, w, h);
         add("b", "B", 0x100, right + unit, cy, unit, unit, w, h);
-        add("r", "RAISE", 0x800, right, cy - unit * 2.4f, unit * 1.8f, unit * .7f, w, h);
-        add("target", "TARGET", 0x4000, right, cy - unit, unit * 1.8f, unit * .8f, w, h);
+        add("r", "SUBIR", 0x800, right, cy - unit * 2.4f, unit * 1.8f, unit * .7f, w, h);
+        add("target", "OBJETIVO", 0x4000, right, cy - unit, unit * 1.8f, unit * .8f, w, h);
         add("back", "BACK", 4, w * .44f, h - unit * .6f, unit * 1.8f, unit * .7f, w, h);
         add("start", "START", 8, w * .56f, h - unit * .6f, unit * 1.8f, unit * .7f, w, h);
         if (!loadSaved) for (Control c : controls) { c.nx = c.defaultX; c.ny = c.defaultY; c.scale = 1f; updateRect(c); }
@@ -152,7 +152,7 @@ public final class TouchPad extends View {
 
     private void notifySelection() {
         if (selectionListener == null) return;
-        if (selected < 0 || selected >= controls.size()) selectionListener.onSelectionChanged("Select a button", 100);
+        if (selected < 0 || selected >= controls.size()) selectionListener.onSelectionChanged("Selecciona un botón", 100);
         else {
             Control c = controls.get(selected);
             selectionListener.onSelectionChanged(c.label, Math.round(c.scale * 100f));

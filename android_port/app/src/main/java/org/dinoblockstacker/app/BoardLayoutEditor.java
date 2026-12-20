@@ -26,7 +26,7 @@ final class BoardLayoutEditor extends FrameLayout {
         if(!live)setBackgroundColor(0xff122238);
         canvas=new BoardCanvas(context);addView(canvas,new LayoutParams(-1,-1));
         LinearLayout tools=new LinearLayout(context);tools.setGravity(Gravity.CENTER_VERTICAL);tools.setPadding(dp(6),0,dp(6),0);tools.setBackgroundColor(0xee101821);
-        TextView title=new TextView(context);title.setText(live?BoardLayouts.NAMES[id-1]+" | game keeps running":"Vista previa del diseño del tablero");title.setTextColor(0xffdbe3ef);title.setTextSize(12);title.setPadding(dp(8),0,dp(8),0);tools.addView(title);
+        TextView title=new TextView(context);title.setText(live?BoardLayouts.NAMES[id-1]+" | game keeps running":"Vista previa");title.setTextColor(0xffdbe3ef);title.setTextSize(12);title.setPadding(dp(8),0,dp(8),0);tools.addView(title);
         full=new CheckBox(context);full.setText("Pantalla completa");full.setTextColor(0xffdbe3ef);full.setTextSize(12);tools.addView(full);
         full.setOnCheckedChangeListener((button,value)->{if(suppress||!ready||profile>2)return;state.full=value;state.custom=true;fitAll();notifyChanged();});
         tools.addView(button("Reducir",()->resize(.9f)));tools.addView(button("Aumentar",()->resize(1.1f)));tools.addView(button("Reiniciar",()->{state=BoardLayouts.defaults(profile,getWidth(),getHeight(),profile>2);selected=0;syncToggle();notifyChanged();}));
