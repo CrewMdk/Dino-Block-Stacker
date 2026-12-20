@@ -788,6 +788,11 @@ public final class GameActivity extends Activity implements InputManager.InputDe
                 if (touch != null) touch.clearPressed();
                 nativeMenuTouch(menuMode, -1f, -1f, 0, 0);
                 return true;
+            case KeyEvent.KEYCODE_BUTTON_B:
+            case KeyEvent.KEYCODE_BACK:
+            case KeyEvent.KEYCODE_ESCAPE:
+                nativeMenuTouch(menuMode, -1f, -1f, 0, 2);
+                return true;
             default:
                 return false;
         }
