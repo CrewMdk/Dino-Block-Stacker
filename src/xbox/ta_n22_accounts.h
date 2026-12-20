@@ -294,7 +294,7 @@ static bool accountCall(unsigned command, const void *data, unsigned bytes, cons
         } else {
             accountFrame(label, "CONEXION SEGURA DE LA CUENTA");
             ta_menu_text(screen, 44, 230, "ESPERE POR FAVOR", uiText, 3);
-            accountFooter("B CANCELARAR", NULL);
+            accountFooter("B CANCELAR", NULL);
         }
     }
 

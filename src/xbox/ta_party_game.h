@@ -80,7 +80,7 @@ static void partyResults(bool win,bool armed,const char*winnerName){
   if(party.speedRequests[seat]){snprintf(text,sizeof text,"PEDIR VELOCIDAD %u",party.speedRequests[seat]);ta_menu_text(screen,170,241+seat*34,text,uiMuted,2);}
  }
  ta_menu_text(screen,44,368,"TODOS LOS VOTOS PARA LA REVANCHA REGRESAN AL LOBBY",uiMuted,2);
- accountFooter(armed?(partyReplayPending?"REPLAYING AUTOMATICALLY  B DEJAR":"A REVANCHA  B DEJAR"):"RESULTADOS - BOTONES BLOQUEADOS",party.waitingCount?"NUEVO JUGADOR SE HA UNIDO - SIGUIENTE PARTIDA":party.returning?"ESPERANDO A OTROS JUGADORES":"ELIGE LA VELOCIDAD Y LUEGO SOLICITA UNA REVANCHA");menuTouchEnabled=true;
+ accountFooter(armed?(partyReplayPending?"REPITIENDO  B DEJAR":"A REVANCHA  B DEJAR"):"RESULTADOS - BOTONES BLOQUEADOS",party.waitingCount?"NUEVO JUGADOR SE HA UNIDO - SIGUIENTE PARTIDA":party.returning?"ESPERANDO A OTROS JUGADORES":"ELIGE LA VELOCIDAD Y LUEGO SOLICITA UNA REVANCHA");menuTouchEnabled=true;
 }
 static int partyResultsConfirmTick(void){int error=partyPump();return error?error:party.phase!=3?1:0;}
 static int partyPlay(void){
@@ -173,7 +173,7 @@ static void runParty(const uint8_t*rom,unsigned bytes,uint32_t joinRoom=0,int ho
   unsigned pressed=menuRead(&pad);if(pressed&0x100){int status=0;bool leave=accountConfirmLeave("¿SALIR DE ESTE GRUPO O ESPERAR EN LA FILA?",partyLobbyConfirmTick,&status);menuBegin(&pad);if(status<0){error=status;break;}if(leave)break;continue;}
   XNADDR address;memset(&address,0,sizeof address);DWORD flags=XNetGetTitleXnAddr(&address);
   if(!networkReady&&(flags&(XNET_GET_XNADDR_STATIC|XNET_GET_XNADDR_DHCP|XNET_GET_XNADDR_AUTO|XNET_GET_XNADDR_PPPOE))&&address.ina.s_addr){networkReady=true;party.lastServer=GetTickCount();}
-  if(!networkReady){if((uint32_t)(GetTickCount()-networkOpened)>30000u){error=-10060;break;}accountFrame("PARTIDA EN LINEA","GETTING NETWORK ADDRESS");accountFooter("B ATRAS",NULL);continue;}
+  if(!networkReady){if((uint32_t)(GetTickCount()-networkOpened)>30000u){error=-10060;break;}accountFrame("PARTIDA EN LINEA","OBTENIENDO DIRECCIÓN DE RED");accountFooter("B ATRAS",NULL);continue;}
   if((error=partyPump())!=0){
    if(error==-10060&&!party.haveCookie&&!automaticAttempted&&(flags&XNET_GET_XNADDR_STATIC)){
     automaticAttempted=true;ta_vs_udp_close(&partyTransport);error=ta_vs_udp_open_dhcp(&partyTransport,0);if(error)break;
