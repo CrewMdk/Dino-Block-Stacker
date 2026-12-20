@@ -596,10 +596,24 @@ public final class GameActivity extends Activity implements InputManager.InputDe
     private Pad pad(int id) {
         Pad p = pads.get(id);
         if (p != null) return p;
+        InputDevice dev = InputDevice.getDevice(id);
+        if (dev != null && dev.isVirtual() && pads.size() >= 2) return null;
         boolean[] used = new boolean[2];
         for (Pad q : pads.values()) used[q.slot] = true;
         int slot = !used[0] ? 0 : !used[1] ? 1 : -1;
-        if (slot < 0) return null;
+        if (slot < 0) {
+            if (dev != null && !dev.isVirtual()) {
+                for (Map.Entry<Integer, Pad> entry : pads.entrySet()) {
+                    InputDevice other = InputDevice.getDevice(entry.getKey());
+                    if (other == null || other.isVirtual()) {
+                        slot = entry.getValue().slot;
+                        pads.remove(entry.getKey());
+                        break;
+                    }
+                }
+            }
+            if (slot < 0) return null;
+        }
         p = new Pad(slot);
         pads.put(id, p);
         return p;
@@ -670,22 +684,54 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         return ControllerMap.keyBit(k);
     }
 
+    private long lastMenuNavMs;
+
+    private boolean dispatchMenuKey(KeyEvent e, int menuMode) {
+        if (e.getAction() != KeyEvent.ACTION_DOWN || e.getRepeatCount() != 0) {
+            return true;
+        }
+        if (touch != null) touch.clearPressed();
+        switch (e.getKeyCode()) {
+            case KeyEvent.KEYCODE_DPAD_UP:
+                nativeMenuTouch(menuMode, -1f, -1f, -1, 1);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                nativeMenuTouch(menuMode, -1f, -1f, 1, 1);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_BUTTON_A:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+                nativeMenuTouch(menuMode, -1f, -1f, 0, 0);
+                return true;
+            case KeyEvent.KEYCODE_BUTTON_B:
+            case KeyEvent.KEYCODE_ESCAPE:
+                nativeMenuTouch(menuMode, -1f, -1f, 0, 2);
+                return true;
+            default:
+                return false;
+        }
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (boardEditor != null || chatPending) return super.dispatchKeyEvent(e);
+        int menuMode = nativeMenuMode();
+        if (menuMode != 0 && dispatchMenuKey(e, menuMode)) {
+            return true;
+        }
         int bit = keyBit(e.getKeyCode());
         if (
             bit != 0 &&
             (e.getAction() == KeyEvent.ACTION_DOWN || e.getAction() == KeyEvent.ACTION_UP)
         ) {
             Pad p = pad(e.getDeviceId());
-            if (p != null) {
-                if (e.getAction() == KeyEvent.ACTION_DOWN) p.held.add(e.getKeyCode());
-                else p.held.remove(e.getKeyCode());
-                p.keys = 0;
-                for (int k : p.held) p.keys |= keyBit(k);
-                sendInputs();
-            }
+            if (p == null) return super.dispatchKeyEvent(e);
+            if (e.getAction() == KeyEvent.ACTION_DOWN) p.held.add(e.getKeyCode());
+            else p.held.remove(e.getKeyCode());
+            p.keys = 0;
+            for (int k : p.held) p.keys |= keyBit(k);
+            sendInputs();
             return true;
         }
         return super.dispatchKeyEvent(e);
@@ -701,16 +747,29 @@ public final class GameActivity extends Activity implements InputManager.InputDe
     @Override
     public boolean onGenericMotionEvent(MotionEvent e) {
         if (boardEditor != null) return super.onGenericMotionEvent(e);
-        if (
-            (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK &&
-            e.getAction() == MotionEvent.ACTION_MOVE
-        ) {
+        int src = e.getSource();
+        boolean isJoy = (src & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
+        boolean isDpad = (src & InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD;
+        if ((isJoy || isDpad) && e.getAction() == MotionEvent.ACTION_MOVE) {
             Pad p = pad(e.getDeviceId());
+            float x = axis(e, MotionEvent.AXIS_X);
+            float y = axis(e, MotionEvent.AXIS_Y);
+            float hx = axis(e, MotionEvent.AXIS_HAT_X);
+            float hy = axis(e, MotionEvent.AXIS_HAT_Y);
+
+            int menuMode = nativeMenuMode();
+            if (menuMode != 0) {
+                float v = hy != 0 ? hy : y;
+                long now = android.os.SystemClock.uptimeMillis();
+                if (Math.abs(v) > 0.5f && now - lastMenuNavMs > 180) {
+                    lastMenuNavMs = now;
+                    if (touch != null) touch.clearPressed();
+                    nativeMenuTouch(menuMode, -1f, -1f, v < 0 ? -1 : 1, 1);
+                }
+                return true;
+            }
+
             if (p != null) {
-                float x = axis(e, MotionEvent.AXIS_X), y = axis(e, MotionEvent.AXIS_Y), hx = axis(
-                    e,
-                    MotionEvent.AXIS_HAT_X
-                ), hy = axis(e, MotionEvent.AXIS_HAT_Y);
                 int mask = 0;
                 if (x < 0 || hx < 0) mask |= 0x40;
                 if (x > 0 || hx > 0) mask |= 0x80;

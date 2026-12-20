@@ -189,6 +189,12 @@ Java_org_dinoblockstacker_app_GameActivity_nativeMenuTouch(JNIEnv*, jclass, jint
     if (action != 0) {
         return;
     }
+    if (x < 0.0f && y < 0.0f) {
+        if (menuSelected >= 0) {
+            menuQueuedAction = 1;
+        }
+        return;
+    }
     for (unsigned i = menuRegionCount; i; i--) {
         const MenuRegion& a = menuRegions[i - 1];
         if (x < a.x || x >= a.x + a.w || y < a.y || y >= a.y + a.h) {
