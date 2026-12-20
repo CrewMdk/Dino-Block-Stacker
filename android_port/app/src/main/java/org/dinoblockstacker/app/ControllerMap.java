@@ -16,6 +16,7 @@ public final class ControllerMap {
                 return 0x80;
             case KeyEvent.KEYCODE_BUTTON_A:
             case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_BUTTON_SELECT:
             case KeyEvent.KEYCODE_Z:
                 return 1;
             case KeyEvent.KEYCODE_BUTTON_X:
@@ -31,7 +32,7 @@ public final class ControllerMap {
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
                 return 8;
-            case KeyEvent.KEYCODE_BUTTON_SELECT:
+            // case KeyEvent.KEYCODE_BUTTON_SELECT:
             case KeyEvent.KEYCODE_SPACE:
                 return 4;
             case KeyEvent.KEYCODE_BUTTON_L1:

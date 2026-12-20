@@ -759,6 +759,7 @@ public final class GameActivity extends Activity implements InputManager.InputDe
 
     private long lastMenuNavMs;
 
+    // PARA MOVERSE DENTRO DEL MENU CON CONTROL REMOTO
     // private boolean dispatchMenuKey(KeyEvent e, int menuMode) {
     //     if (e.getAction() != KeyEvent.ACTION_DOWN || e.getRepeatCount() != 0) {
     //         return false;
@@ -783,8 +784,6 @@ public final class GameActivity extends Activity implements InputManager.InputDe
     //         case KeyEvent.KEYCODE_BUTTON_SELECT:
     //         case KeyEvent.KEYCODE_DPAD_CENTER:
     //         case KeyEvent.KEYCODE_BUTTON_A:
-    //         case KeyEvent.KEYCODE_ENTER:
-    //         case KeyEvent.KEYCODE_NUMPAD_ENTER:
     //             if (touch != null) touch.clearPressed();
     //             nativeMenuTouch(menuMode, -1f, -1f, 0, 0);
     //             return true;
@@ -887,6 +886,7 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         if (boardEditor != null) return super.onGenericMotionEvent(e);
         if (
             (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK &&
+            (e.getSource() & InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD &&
             e.getAction() == MotionEvent.ACTION_MOVE
         ) {
             Pad p = pad(e.getDeviceId());
