@@ -648,7 +648,8 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         return (
             d != null &&
             ((d.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD ||
-                (d.getSources() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK)
+                (d.getSources() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK ||
+                    (d.getSources() & InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD)
         );
     }
 
@@ -758,68 +759,68 @@ public final class GameActivity extends Activity implements InputManager.InputDe
 
     private long lastMenuNavMs;
 
-    private boolean dispatchMenuKey(KeyEvent e, int menuMode) {
-        if (e.getAction() != KeyEvent.ACTION_DOWN || e.getRepeatCount() != 0) {
-            return false;
-        }
-        switch (e.getKeyCode()) {
-            case KeyEvent.KEYCODE_DPAD_UP:
-                if (touch != null) touch.clearPressed();
-                nativeMenuTouch(menuMode, -1f, -1f, -1, 1);
-                return true;
-            case KeyEvent.KEYCODE_DPAD_DOWN:
-                if (touch != null) touch.clearPressed();
-                nativeMenuTouch(menuMode, -1f, -1f, 1, 1);
-                return true;
-            case KeyEvent.KEYCODE_DPAD_LEFT:
-                if (touch != null) touch.clearPressed();
-                nativeMenuTouch(menuMode, -1f, -1f, -1, 1);
-                return true;
-            case KeyEvent.KEYCODE_DPAD_RIGHT:
-                if (touch != null) touch.clearPressed();
-                nativeMenuTouch(menuMode, -1f, -1f, 1, 1);
-                return true;
-            case KeyEvent.KEYCODE_BUTTON_SELECT:
-            case KeyEvent.KEYCODE_DPAD_CENTER:
-            case KeyEvent.KEYCODE_BUTTON_A:
-            case KeyEvent.KEYCODE_ENTER:
-            case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                if (touch != null) touch.clearPressed();
-                nativeMenuTouch(menuMode, -1f, -1f, 0, 0);
-                return true;
-            case KeyEvent.KEYCODE_BUTTON_B:
-            case KeyEvent.KEYCODE_BACK:
-            case KeyEvent.KEYCODE_ESCAPE:
-                nativeMenuTouch(menuMode, -1f, -1f, 0, 2);
-                return true;
-            default:
-                return false;
-        }
-    }
+    // private boolean dispatchMenuKey(KeyEvent e, int menuMode) {
+    //     if (e.getAction() != KeyEvent.ACTION_DOWN || e.getRepeatCount() != 0) {
+    //         return false;
+    //     }
+    //     switch (e.getKeyCode()) {
+    //         case KeyEvent.KEYCODE_DPAD_UP:
+    //             if (touch != null) touch.clearPressed();
+    //             nativeMenuTouch(menuMode, -1f, -1f, -1, 1);
+    //             return true;
+    //         case KeyEvent.KEYCODE_DPAD_DOWN:
+    //             if (touch != null) touch.clearPressed();
+    //             nativeMenuTouch(menuMode, -1f, -1f, 1, 1);
+    //             return true;
+    //         case KeyEvent.KEYCODE_DPAD_LEFT:
+    //             if (touch != null) touch.clearPressed();
+    //             nativeMenuTouch(menuMode, -1f, -1f, -1, 1);
+    //             return true;
+    //         case KeyEvent.KEYCODE_DPAD_RIGHT:
+    //             if (touch != null) touch.clearPressed();
+    //             nativeMenuTouch(menuMode, -1f, -1f, 1, 1);
+    //             return true;
+    //         case KeyEvent.KEYCODE_BUTTON_SELECT:
+    //         case KeyEvent.KEYCODE_DPAD_CENTER:
+    //         case KeyEvent.KEYCODE_BUTTON_A:
+    //         case KeyEvent.KEYCODE_ENTER:
+    //         case KeyEvent.KEYCODE_NUMPAD_ENTER:
+    //             if (touch != null) touch.clearPressed();
+    //             nativeMenuTouch(menuMode, -1f, -1f, 0, 0);
+    //             return true;
+    //         case KeyEvent.KEYCODE_BUTTON_B:
+    //         case KeyEvent.KEYCODE_BACK:
+    //         case KeyEvent.KEYCODE_ESCAPE:
+    //             nativeMenuTouch(menuMode, -1f, -1f, 0, 2);
+    //             return true;
+    //         default:
+    //             return false;
+    //     }
+    // }
 
-    @Override
-    public boolean dispatchKeyEvent(KeyEvent e) {
-        if (boardEditor != null || chatPending) return super.dispatchKeyEvent(e);
-        int menuMode = nativeMenuMode();
-        if (menuMode != 0 && dispatchMenuKey(e, menuMode)) {
-            return true;
-        }
-        int bit = keyBit(e.getKeyCode());
-        if (
-            bit != 0 &&
-            (e.getAction() == KeyEvent.ACTION_DOWN || e.getAction() == KeyEvent.ACTION_UP)
-        ) {
-            Pad p = pad(e.getDeviceId());
-            if (p == null) return super.dispatchKeyEvent(e);
-            if (e.getAction() == KeyEvent.ACTION_DOWN) p.held.add(e.getKeyCode());
-            else p.held.remove(e.getKeyCode());
-            p.keys = 0;
-            for (int k : p.held) p.keys |= keyBit(k);
-            sendInputs();
-            return true;
-        }
-        return super.dispatchKeyEvent(e);
-    }
+    // @Override
+    // public boolean dispatchKeyEvent(KeyEvent e) {
+    //     if (boardEditor != null || chatPending) return super.dispatchKeyEvent(e);
+    //     int menuMode = nativeMenuMode();
+    //     if (menuMode != 0 && dispatchMenuKey(e, menuMode)) {
+    //         return true;
+    //     }
+    //     int bit = keyBit(e.getKeyCode());
+    //     if (
+    //         bit != 0 &&
+    //         (e.getAction() == KeyEvent.ACTION_DOWN || e.getAction() == KeyEvent.ACTION_UP)
+    //     ) {
+    //         Pad p = pad(e.getDeviceId());
+    //         if (p == null) return super.dispatchKeyEvent(e);
+    //         if (e.getAction() == KeyEvent.ACTION_DOWN) p.held.add(e.getKeyCode());
+    //         else p.held.remove(e.getKeyCode());
+    //         p.keys = 0;
+    //         for (int k : p.held) p.keys |= keyBit(k);
+    //         sendInputs();
+    //         return true;
+    //     }
+    //     return super.dispatchKeyEvent(e);
+    // }
 
     private static float axis(MotionEvent e, int a) {
         InputDevice d = e.getDevice();
@@ -828,33 +829,72 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         return Math.abs(value) > Math.max(.25f, range == null ? 0 : range.getFlat()) ? value : 0;
     }
 
+    // ANDROID TV
+    // @Override
+    // public boolean onGenericMotionEvent(MotionEvent e) {
+    //     if (boardEditor != null) return super.onGenericMotionEvent(e);
+    //     int src = e.getSource();
+    //     boolean isJoy = (src & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
+    //     boolean isDpad = (src & InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD;
+    //     if ((isJoy || isDpad) && e.getAction() == MotionEvent.ACTION_MOVE) {
+    //         // Log.d("GameView", "Gamepad event: $e");
+    //         Pad p = pad(e.getDeviceId());
+    //         float x = axis(e, MotionEvent.AXIS_X);
+    //         float y = axis(e, MotionEvent.AXIS_Y);
+    //         float hx = axis(e, MotionEvent.AXIS_HAT_X);
+    //         float hy = axis(e, MotionEvent.AXIS_HAT_Y);
+
+    //         int menuMode = nativeMenuMode();
+    //         if (menuMode != 0) {
+    //             float v = hy != 0 ? hy : y;
+    //             long now = android.os.SystemClock.uptimeMillis();
+    //             if (Math.abs(v) > 0.5f && now - lastMenuNavMs > 180) {
+    //                 lastMenuNavMs = now;
+    //                 if (touch != null) touch.clearPressed();
+    //                 nativeMenuTouch(menuMode, -1f, -1f, v < 0 ? -1 : 1, 1);
+    //             }
+    //             return true;
+    //         }
+
+    //         if (p != null) {
+    //             int mask = 0;
+    //             if (x < 0 || hx < 0) mask |= 0x40;
+    //             if (x > 0 || hx > 0) mask |= 0x80;
+    //             if (y < 0 || hy < 0) mask |= 0x10;
+    //             if (y > 0 || hy > 0) mask |= 0x20;
+    //             if (
+    //                 e.getAxisValue(MotionEvent.AXIS_LTRIGGER) > .25f ||
+    //                 e.getAxisValue(MotionEvent.AXIS_BRAKE) > .25f
+    //             ) mask |= 0x400;
+    //             if (
+    //                 e.getAxisValue(MotionEvent.AXIS_RTRIGGER) > .25f ||
+    //                 e.getAxisValue(MotionEvent.AXIS_GAS) > .25f
+    //             ) mask |= 0x800;
+    //             if (p.slot == 0) nativeRightStick(
+    //                 (int) (e.getAxisValue(MotionEvent.AXIS_Z) * 32767),
+    //                 (int) (-e.getAxisValue(MotionEvent.AXIS_RZ) * 32767)
+    //             );
+    //             p.axes = mask;
+    //             sendInputs();
+    //         }
+    //         return true;
+    //     }
+    //     return super.onGenericMotionEvent(e);
+    // }
+
     @Override
     public boolean onGenericMotionEvent(MotionEvent e) {
         if (boardEditor != null) return super.onGenericMotionEvent(e);
-        int src = e.getSource();
-        boolean isJoy = (src & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
-        boolean isDpad = (src & InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD;
-        if ((isJoy || isDpad) && e.getAction() == MotionEvent.ACTION_MOVE) {
-            // Log.d("GameView", "Gamepad event: $e");
+        if (
+            (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK &&
+            e.getAction() == MotionEvent.ACTION_MOVE
+        ) {
             Pad p = pad(e.getDeviceId());
-            float x = axis(e, MotionEvent.AXIS_X);
-            float y = axis(e, MotionEvent.AXIS_Y);
-            float hx = axis(e, MotionEvent.AXIS_HAT_X);
-            float hy = axis(e, MotionEvent.AXIS_HAT_Y);
-
-            int menuMode = nativeMenuMode();
-            if (menuMode != 0) {
-                float v = hy != 0 ? hy : y;
-                long now = android.os.SystemClock.uptimeMillis();
-                if (Math.abs(v) > 0.5f && now - lastMenuNavMs > 180) {
-                    lastMenuNavMs = now;
-                    if (touch != null) touch.clearPressed();
-                    nativeMenuTouch(menuMode, -1f, -1f, v < 0 ? -1 : 1, 1);
-                }
-                return true;
-            }
-
             if (p != null) {
+                float x = axis(e, MotionEvent.AXIS_X), y = axis(e, MotionEvent.AXIS_Y), hx = axis(
+                    e,
+                    MotionEvent.AXIS_HAT_X
+                ), hy = axis(e, MotionEvent.AXIS_HAT_Y);
                 int mask = 0;
                 if (x < 0 || hx < 0) mask |= 0x40;
                 if (x > 0 || hx > 0) mask |= 0x80;
