@@ -22,6 +22,7 @@ public final class ControllerMap {
             case KeyEvent.KEYCODE_X:
                 return 2;
             case KeyEvent.KEYCODE_BUTTON_B:
+            case KeyEvent.KEYCODE_BACK:
             case KeyEvent.KEYCODE_C:
                 return 0x100;
             case KeyEvent.KEYCODE_BUTTON_Y:
