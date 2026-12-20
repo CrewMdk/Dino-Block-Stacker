@@ -585,24 +585,101 @@ public final class GameActivity extends Activity implements InputManager.InputDe
             .show();
     }
 
+    private static boolean isIgnoredSystemDevice(InputDevice d) {
+        if (d == null || d.isVirtual()) return true;
+        String name = d.getName();
+        if (name != null) {
+            String lower = name.toLowerCase(java.util.Locale.ROOT);
+            if (
+                lower.contains("virtual-search") ||
+                lower.contains("consumer control") ||
+                lower.contains("rc813a")
+            ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isRealGamepad(InputDevice d) {
+        if (!controller(d)) return false;
+        boolean hasSticks =
+            d.getMotionRange(MotionEvent.AXIS_X, InputDevice.SOURCE_JOYSTICK) != null &&
+            d.getMotionRange(MotionEvent.AXIS_Y, InputDevice.SOURCE_JOYSTICK) != null;
+        if (hasSticks) return true;
+        android.os.Vibrator vib = d.getVibrator();
+        return vib != null && vib.hasVibrator();
+    }
+
     private static boolean controller(InputDevice d) {
+        if (isIgnoredSystemDevice(d)) return false;
         return (
-            d != null &&
-            ((d.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD ||
-                (d.getSources() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK)
+            (d.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD ||
+            (d.getSources() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
         );
     }
 
+    private void reassignSlots() {
+        int realSlot0Id = -1;
+        int realSlot1Id = -1;
+        List<Integer> others = new ArrayList<>();
+
+        for (Map.Entry<Integer, Pad> entry : pads.entrySet()) {
+            int id = entry.getKey();
+            InputDevice d = InputDevice.getDevice(id);
+            if (!controller(d)) {
+                others.add(id);
+            } else if (isRealGamepad(d)) {
+                if (realSlot0Id == -1) realSlot0Id = id;
+                else if (realSlot1Id == -1) realSlot1Id = id;
+                else others.add(id);
+            } else {
+                others.add(id);
+            }
+        }
+
+        for (int id : others) {
+            pads.remove(id);
+        }
+
+        if (realSlot0Id != -1) {
+            Pad p0 = pads.get(realSlot0Id);
+            if (p0 != null) p0.slot = 0;
+        }
+        if (realSlot1Id != -1) {
+            Pad p1 = pads.get(realSlot1Id);
+            if (p1 != null) p1.slot = 1;
+        }
+
+        // Si no hay mando con sticks/vibrador, permitir al menos un controlador válido en slot 0
+        if (realSlot0Id == -1 && !pads.isEmpty()) {
+            Pad first = pads.values().iterator().next();
+            first.slot = 0;
+        }
+    }
+
     private Pad pad(int id) {
-        Pad p = pads.get(id);
-        if (p != null) return p;
+        InputDevice dev = InputDevice.getDevice(id);
+        if (!controller(dev)) {
+            if (pads.remove(id) != null) {
+                reassignSlots();
+                sendInputs();
+            }
+            return null;
+        }
+
+        Pad existing = pads.get(id);
+        if (existing != null) return existing;
+
         boolean[] used = new boolean[2];
         for (Pad q : pads.values()) used[q.slot] = true;
         int slot = !used[0] ? 0 : !used[1] ? 1 : -1;
         if (slot < 0) return null;
-        p = new Pad(slot);
+
+        Pad p = new Pad(slot);
         pads.put(id, p);
-        return p;
+        reassignSlots();
+        return pads.get(id);
     }
 
     private void sendInputs() {
@@ -644,7 +721,11 @@ public final class GameActivity extends Activity implements InputManager.InputDe
 
     @Override
     public void onInputDeviceAdded(int id) {
-        if (controller(InputDevice.getDevice(id))) pad(id);
+        InputDevice dev = InputDevice.getDevice(id);
+        if (controller(dev)) {
+            pad(id);
+            sendInputs();
+        }
         if (touch != null) updateTouch();
     }
 
@@ -679,13 +760,15 @@ public final class GameActivity extends Activity implements InputManager.InputDe
             (e.getAction() == KeyEvent.ACTION_DOWN || e.getAction() == KeyEvent.ACTION_UP)
         ) {
             Pad p = pad(e.getDeviceId());
-            if (p != null) {
-                if (e.getAction() == KeyEvent.ACTION_DOWN) p.held.add(e.getKeyCode());
-                else p.held.remove(e.getKeyCode());
-                p.keys = 0;
-                for (int k : p.held) p.keys |= keyBit(k);
-                sendInputs();
+            if (p == null) {
+                // Deja que el control remoto o dispositivo del sistema siga funcionando normal
+                return super.dispatchKeyEvent(e);
             }
+            if (e.getAction() == KeyEvent.ACTION_DOWN) p.held.add(e.getKeyCode());
+            else p.held.remove(e.getKeyCode());
+            p.keys = 0;
+            for (int k : p.held) p.keys |= keyBit(k);
+            sendInputs();
             return true;
         }
         return super.dispatchKeyEvent(e);
