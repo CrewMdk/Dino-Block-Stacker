@@ -453,6 +453,65 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         return true;
     }
 
+    // ANDROID TV
+    // @Override
+    // public boolean dispatchTouchEvent(MotionEvent event) {
+    //     if (boardEditor != null || chatPending) return super.dispatchTouchEvent(event);
+    //     int menuMode = nativeMenuMode();
+    //     if (nativeLeaderboardMode() == 0 && menuMode != 0) return dispatchMenuTouch(
+    //         event,
+    //         menuMode
+    //     );
+    //     if (menuGesture.active()) {
+    //         menuGesture.cancel();
+    //         return true;
+    //     }
+    //     int mode = nativeLeaderboardMode();
+    //     if (leaderboardGesture.active() && leaderboardGesture.session() != mode) {
+    //         leaderboardGesture.cancel();
+    //         return true;
+    //     }
+    //     if (mode == 0) return super.dispatchTouchEvent(event);
+    //     if (touch != null) touch.setLeaderboardMode(true);
+    //     int action = event.getActionMasked();
+    //     surface.getLocationOnScreen(leaderboardLocation);
+    //     float imageH = Math.min(
+    //         surface.getHeight() * .9f,
+    //         (surface.getWidth() * .9f * 3f) / 4f
+    //     ), imageW = (imageH * 4f) / 3f;
+    //     if (imageW <= 0 || imageH <= 0) {
+    //         leaderboardGesture.cancel();
+    //         return true;
+    //     }
+    //     float ox = (surface.getWidth() - imageW) * .5f, oy = (surface.getHeight() - imageH) * .5f;
+    //     int index = action == MotionEvent.ACTION_DOWN
+    //         ? 0
+    //         : event.findPointerIndex(leaderboardGesture.pointer());
+    //     if (action == MotionEvent.ACTION_CANCEL || index < 0) {
+    //         leaderboardGesture.cancel();
+    //         return true;
+    //     }
+    //     float sx = event.getRawX() - event.getX() + event.getX(index) - leaderboardLocation[0];
+    //     float sy = event.getRawY() - event.getY() + event.getY(index) - leaderboardLocation[1];
+    //     float x = ((sx - ox) * 512f) / imageW, y = ((sy - oy) * 480f) / imageH;
+    //     if (action == MotionEvent.ACTION_DOWN) {
+    //         touchMask = 0;
+    //         if (touch != null) touch.clearPressed();
+    //         sendInputs();
+    //         leaderboardGesture.begin(mode, event.getPointerId(0), x, y);
+    //     } else if (action == MotionEvent.ACTION_MOVE && leaderboardGesture.active()) {
+    //         int rows = leaderboardGesture.move(x, y);
+    //         if (rows != 0) nativeLeaderboardTouch(rows, 0, mode);
+    //     } else if (action == MotionEvent.ACTION_UP && leaderboardGesture.active()) {
+    //         int button = leaderboardGesture.finish(x, y);
+    //         if (button != 0) nativeLeaderboardTouch(0, button, mode);
+    //     } else if (
+    //         action == MotionEvent.ACTION_POINTER_UP &&
+    //         event.getPointerId(event.getActionIndex()) == leaderboardGesture.pointer()
+    //     ) leaderboardGesture.cancel();
+    //     return true;
+    // }
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
         if (boardEditor != null || chatPending) return super.dispatchTouchEvent(event);
@@ -593,27 +652,40 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         );
     }
 
+    // Android TV
+    // private Pad pad(int id) {
+    //     Pad p = pads.get(id);
+    //     if (p != null) return p;
+    //     InputDevice dev = InputDevice.getDevice(id);
+    //     if (dev != null && dev.isVirtual() && pads.size() >= 2) return null;
+    //     boolean[] used = new boolean[2];
+    //     for (Pad q : pads.values()) used[q.slot] = true;
+    //     int slot = !used[0] ? 0 : !used[1] ? 1 : -1;
+    //     if (slot < 0) {
+    //         if (dev != null && !dev.isVirtual()) {
+    //             for (Map.Entry<Integer, Pad> entry : pads.entrySet()) {
+    //                 InputDevice other = InputDevice.getDevice(entry.getKey());
+    //                 if (other == null || other.isVirtual()) {
+    //                     slot = entry.getValue().slot;
+    //                     pads.remove(entry.getKey());
+    //                     break;
+    //                 }
+    //             }
+    //         }
+    //         if (slot < 0) return null;
+    //     }
+    //     p = new Pad(slot);
+    //     pads.put(id, p);
+    //     return p;
+    // }
+
     private Pad pad(int id) {
         Pad p = pads.get(id);
         if (p != null) return p;
-        InputDevice dev = InputDevice.getDevice(id);
-        if (dev != null && dev.isVirtual() && pads.size() >= 2) return null;
         boolean[] used = new boolean[2];
         for (Pad q : pads.values()) used[q.slot] = true;
         int slot = !used[0] ? 0 : !used[1] ? 1 : -1;
-        if (slot < 0) {
-            if (dev != null && !dev.isVirtual()) {
-                for (Map.Entry<Integer, Pad> entry : pads.entrySet()) {
-                    InputDevice other = InputDevice.getDevice(entry.getKey());
-                    if (other == null || other.isVirtual()) {
-                        slot = entry.getValue().slot;
-                        pads.remove(entry.getKey());
-                        break;
-                    }
-                }
-            }
-            if (slot < 0) return null;
-        }
+        if (slot < 0) return null;
         p = new Pad(slot);
         pads.put(id, p);
         return p;
