@@ -779,7 +779,6 @@ public final class GameActivity extends Activity implements InputManager.InputDe
                 if (touch != null) touch.clearPressed();
                 nativeMenuTouch(menuMode, -1f, -1f, 1, 1);
                 return true;
-            case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_BUTTON_SELECT:
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_BUTTON_A:
