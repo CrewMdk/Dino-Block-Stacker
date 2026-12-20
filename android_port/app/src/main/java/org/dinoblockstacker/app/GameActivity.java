@@ -887,6 +887,7 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         if (
             (e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK &&
             (e.getSource() & InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD &&
+            (e.getSource() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD &&
             e.getAction() == MotionEvent.ACTION_MOVE
         ) {
             Pad p = pad(e.getDeviceId());
