@@ -760,25 +760,33 @@ public final class GameActivity extends Activity implements InputManager.InputDe
 
     private boolean dispatchMenuKey(KeyEvent e, int menuMode) {
         if (e.getAction() != KeyEvent.ACTION_DOWN || e.getRepeatCount() != 0) {
-            return true;
+            return false;
         }
-        if (touch != null) touch.clearPressed();
         switch (e.getKeyCode()) {
             case KeyEvent.KEYCODE_DPAD_UP:
+                if (touch != null) touch.clearPressed();
                 nativeMenuTouch(menuMode, -1f, -1f, -1, 1);
                 return true;
             case KeyEvent.KEYCODE_DPAD_DOWN:
+                if (touch != null) touch.clearPressed();
                 nativeMenuTouch(menuMode, -1f, -1f, 1, 1);
                 return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                if (touch != null) touch.clearPressed();
+                nativeMenuTouch(menuMode, -1f, -1f, -1, 1);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+                if (touch != null) touch.clearPressed();
+                nativeMenuTouch(menuMode, -1f, -1f, 1, 1);
+                return true;
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_BUTTON_SELECT:
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_BUTTON_A:
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
+                if (touch != null) touch.clearPressed();
                 nativeMenuTouch(menuMode, -1f, -1f, 0, 0);
-                return true;
-            case KeyEvent.KEYCODE_BUTTON_B:
-            case KeyEvent.KEYCODE_ESCAPE:
-                nativeMenuTouch(menuMode, -1f, -1f, 0, 2);
                 return true;
             default:
                 return false;
