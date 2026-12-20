@@ -835,7 +835,7 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         boolean isJoy = (src & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
         boolean isDpad = (src & InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD;
         if ((isJoy || isDpad) && e.getAction() == MotionEvent.ACTION_MOVE) {
-            Log.d("GameView", "Gamepad event: $e")
+            Log.d("GameView", "Gamepad event: $e");
             Pad p = pad(e.getDeviceId());
             float x = axis(e, MotionEvent.AXIS_X);
             float y = axis(e, MotionEvent.AXIS_Y);
