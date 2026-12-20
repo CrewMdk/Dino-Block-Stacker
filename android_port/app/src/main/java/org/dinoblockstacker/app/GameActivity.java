@@ -170,8 +170,8 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         if(boardEditor!=null){boardEditor.cancel();return;}
         int menuMode=nativeMenuMode();if(menuMode!=0){nativeMenuTouch(menuMode,0,0,0,2);return;}
         int ladderMode=nativeLeaderboardMode();if(ladderMode!=0){nativeLeaderboardTouch(0,0x100,ladderMode);return;}
-        int profile=nativeBoardProfile();String[] options=profile>0?new String[]{"Resume","Board layout","Leave game"}:new String[]{"Resume","Leave game"};
-        new AlertDialog.Builder(this).setTitle("Game options").setItems(options,(dialog,which)->{if(which==0)return;if(profile>0&&which==1){openBoardEditor();return;}new AlertDialog.Builder(this).setTitle("Leave Dino Block Stacker?").setMessage("Leaving disconnects the current online or LAN match.").setPositiveButton("Leave",(d,w)->finish()).setNegativeButton("Stay",null).show();}).show();
+        int profile=nativeBoardProfile();String[] options=profile>0?new String[]{"Reanudar","Distribución de los tableros","Salir de la partida"}:new String[]{"Reanudar","Salir de la partida"};
+        new AlertDialog.Builder(this).setTitle("Opciones del juego").setItems(options,(dialog,which)->{if(which==0)return;if(profile>0&&which==1){openBoardEditor();return;}new AlertDialog.Builder(this).setTitle("¿Salir de Dino Block Stacker?").setMessage("Salir interrumpe la partida actual").setPositiveButton("Salir",(d,w)->finish()).setNegativeButton("Permanecer",null).show();}).show();
     }
     private static boolean controller(InputDevice d){return d!=null&&((d.getSources()&InputDevice.SOURCE_GAMEPAD)==InputDevice.SOURCE_GAMEPAD||(d.getSources()&InputDevice.SOURCE_JOYSTICK)==InputDevice.SOURCE_JOYSTICK);}
     private Pad pad(int id){Pad p=pads.get(id);if(p!=null)return p;boolean[] used=new boolean[2];for(Pad q:pads.values())used[q.slot]=true;int slot=!used[0]?0:!used[1]?1:-1;if(slot<0)return null;p=new Pad(slot);pads.put(id,p);return p;}
