@@ -593,50 +593,14 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         );
     }
 
-    private static boolean isRealController(InputDevice d) {
-        if (d == null || d.isVirtual()) return false;
-        int sources = d.getSources();
-        boolean hasPad = (sources & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
-                || (sources & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
-        if (!hasPad) return false;
-
-        // En Android 12+ (API 31+) puedes priorizar mandos externos si lo necesitas:
-        // if (android.os.Build.VERSION.SDK_INT >= 31 && !d.isExternal()) return false;
-        return true;
-    }
-
     private Pad pad(int id) {
-        Pad existing = pads.get(id);
-        if (existing != null) return existing;
-
-        InputDevice dev = InputDevice.getDevice(id);
-        boolean real = isRealController(dev);
-        if (!real && !controller(dev)) return null;
-
+        Pad p = pads.get(id);
+        if (p != null) return p;
         boolean[] used = new boolean[2];
-        int virtualSlot0DeviceId = -1;
-        for (Map.Entry<Integer, Pad> entry : pads.entrySet()) {
-            Pad q = entry.getValue();
-            used[q.slot] = true;
-            if (q.slot == 0) {
-                InputDevice qDev = InputDevice.getDevice(entry.getKey());
-                if (qDev == null || qDev.isVirtual()) {
-                    virtualSlot0DeviceId = entry.getKey();
-                }
-            }
-        }
-
-        int slot = -1;
-        if (real && virtualSlot0DeviceId != -1) {
-            Pad old = pads.get(virtualSlot0DeviceId);
-            if (old != null) old.slot = 1;
-            slot = 0;
-        } else {
-            slot = !used[0] ? 0 : !used[1] ? 1 : -1;
-        }
-
+        for (Pad q : pads.values()) used[q.slot] = true;
+        int slot = !used[0] ? 0 : !used[1] ? 1 : -1;
         if (slot < 0) return null;
-        Pad p = new Pad(slot);
+        p = new Pad(slot);
         pads.put(id, p);
         return p;
     }
