@@ -173,7 +173,13 @@ public final class GameActivity extends Activity implements InputManager.InputDe
         int profile=nativeBoardProfile();String[] options=profile>0?new String[]{"Reanudar","Distribución de los tableros","Salir de la partida"}:new String[]{"Reanudar","Salir de la partida"};
         new AlertDialog.Builder(this).setTitle("Opciones del juego").setItems(options,(dialog,which)->{if(which==0)return;if(profile>0&&which==1){openBoardEditor();return;}new AlertDialog.Builder(this).setTitle("¿Salir de Dino Block Stacker?").setMessage("Salir interrumpe la partida actual").setPositiveButton("Salir",(d,w)->finish()).setNegativeButton("Permanecer",null).show();}).show();
     }
-    private static boolean controller(InputDevice d){return d!=null&&((d.getSources()&InputDevice.SOURCE_GAMEPAD)==InputDevice.SOURCE_GAMEPAD||(d.getSources()&InputDevice.SOURCE_JOYSTICK)==InputDevice.SOURCE_JOYSTICK);}
+    private static boolean controller(InputDevice d) {
+        if (d == null) return false;
+        int sources = d.getSources();
+        return (sources & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
+                || (sources & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
+                || (sources & InputDevice.SOURCE_DPAD) == InputDevice.SOURCE_DPAD;
+    }
     private Pad pad(int id){Pad p=pads.get(id);if(p!=null)return p;boolean[] used=new boolean[2];for(Pad q:pads.values())used[q.slot]=true;int slot=!used[0]?0:!used[1]?1:-1;if(slot<0)return null;p=new Pad(slot);pads.put(id,p);return p;}
     private void sendInputs(){nativeTouchButtons(touchMask);int[] mask={0,0};for(Pad p:pads.values())mask[p.slot]|=p.keys|p.axes;nativeButtons(0,mask[0]);nativeButtons(1,mask[1]);}
     private void releaseInputs(){menuGesture.cancel();leaderboardGesture.cancel();nativeRightStick(0,0);nativeTouchButtons(0);touchMask=0;for(Pad p:pads.values()){p.keys=p.axes=0;p.held.clear();}nativeButtons(0,0);nativeButtons(1,0);if(touch!=null)touch.clearPressed();}
@@ -184,7 +190,55 @@ public final class GameActivity extends Activity implements InputManager.InputDe
     static int keyBit(int k){return ControllerMap.keyBit(k);}
     @Override public boolean dispatchKeyEvent(KeyEvent e){if(boardEditor!=null||chatPending)return super.dispatchKeyEvent(e);int bit=keyBit(e.getKeyCode());if(bit!=0&&(e.getAction()==KeyEvent.ACTION_DOWN||e.getAction()==KeyEvent.ACTION_UP)){Pad p=pad(e.getDeviceId());if(p!=null){if(e.getAction()==KeyEvent.ACTION_DOWN)p.held.add(e.getKeyCode());else p.held.remove(e.getKeyCode());p.keys=0;for(int k:p.held)p.keys|=keyBit(k);sendInputs();}return true;}return super.dispatchKeyEvent(e);}
     private static float axis(MotionEvent e,int a){InputDevice d=e.getDevice();InputDevice.MotionRange range=d==null?null:d.getMotionRange(a,e.getSource());float value=e.getAxisValue(a);return Math.abs(value)>Math.max(.25f,range==null?0:range.getFlat())?value:0;}
-    @Override public boolean onGenericMotionEvent(MotionEvent e){if(boardEditor!=null)return super.onGenericMotionEvent(e);if((e.getSource()&InputDevice.SOURCE_JOYSTICK)==InputDevice.SOURCE_JOYSTICK&&e.getAction()==MotionEvent.ACTION_MOVE){Pad p=pad(e.getDeviceId());if(p!=null){float x=axis(e,MotionEvent.AXIS_X),y=axis(e,MotionEvent.AXIS_Y),hx=axis(e,MotionEvent.AXIS_HAT_X),hy=axis(e,MotionEvent.AXIS_HAT_Y);int mask=0;if(x<0||hx<0)mask|=0x40;if(x>0||hx>0)mask|=0x80;if(y<0||hy<0)mask|=0x10;if(y>0||hy>0)mask|=0x20;if(e.getAxisValue(MotionEvent.AXIS_LTRIGGER)>.25f||e.getAxisValue(MotionEvent.AXIS_BRAKE)>.25f)mask|=0x400;if(e.getAxisValue(MotionEvent.AXIS_RTRIGGER)>.25f||e.getAxisValue(MotionEvent.AXIS_GAS)>.25f)mask|=0x800;if(p.slot==0)nativeRightStick((int)(e.getAxisValue(MotionEvent.AXIS_Z)*32767),(int)(-e.getAxisValue(MotionEvent.AXIS_RZ)*32767));p.axes=mask;sendInputs();}return true;}return super.onGenericMotionEvent(e);}
+    @Override
+    public boolean onGenericMotionEvent(MotionEvent e) {
+        if (boardEditor!=null) {
+            return super.onGenericMotionEvent(e);
+        }
+        if ((e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK && e.getAction() == MotionEvent.ACTION_MOVE) {
+            Pad p = pad(e.getDeviceId());
+            if (p != null) {
+                float x=axis(e,MotionEvent.AXIS_X),y=axis(e,MotionEvent.AXIS_Y),hx=axis(e,MotionEvent.AXIS_HAT_X),hy=axis(e,MotionEvent.AXIS_HAT_Y);
+                int mask=0;if(x<0||hx<0)mask|=0x40;if(x>0||hx>0)mask|=0x80;if(y<0||hy<0)mask|=0x10;if(y>0||hy>0)mask|=0x20;if(e.getAxisValue(MotionEvent.AXIS_LTRIGGER)>.25f||e.getAxisValue(MotionEvent.AXIS_BRAKE)>.25f)mask|=0x400;if(e.getAxisValue(MotionEvent.AXIS_RTRIGGER)>.25f||e.getAxisValue(MotionEvent.AXIS_GAS)>.25f)mask|=0x800;if(p.slot==0)nativeRightStick((int)(e.getAxisValue(MotionEvent.AXIS_Z)*32767),(int)(-e.getAxisValue(MotionEvent.AXIS_RZ)*32767));p.axes=mask;sendInputs();}return true;}return super.onGenericMotionEvent(e);
+        }
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        if (boardEditor != null || chatPending) {
+            return super.dispatchGenericMotionEvent(e);
+        }
+        if ((e.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
+                && e.getAction() == MotionEvent.ACTION_MOVE) {
+            Pad p = pad(e.getDeviceId());
+            if (p != null) {
+                float x = axis(e, MotionEvent.AXIS_X);
+                float y = axis(e, MotionEvent.AXIS_Y);
+                float hx = axis(e, MotionEvent.AXIS_HAT_X);
+                float hy = axis(e, MotionEvent.AXIS_HAT_Y);
+                int mask = 0;
+                if (x < 0 || hx < 0) mask |= 0x40;
+                if (x > 0 || hx > 0) mask |= 0x80;
+                if (y < 0 || hy < 0) mask |= 0x10;
+                if (y > 0 || hy > 0) mask |= 0x20;
+                if (e.getAxisValue(MotionEvent.AXIS_LTRIGGER) > 0.25f
+                        || e.getAxisValue(MotionEvent.AXIS_BRAKE) > 0.25f) {
+                    mask |= 0x400;
+                }
+                if (e.getAxisValue(MotionEvent.AXIS_RTRIGGER) > 0.25f
+                        || e.getAxisValue(MotionEvent.AXIS_GAS) > 0.25f) {
+                    mask |= 0x800;
+                }
+                if (p.slot == 0) {
+                    nativeRightStick(
+                            (int) (e.getAxisValue(MotionEvent.AXIS_Z) * 32767),
+                            (int) (-e.getAxisValue(MotionEvent.AXIS_RZ) * 32767));
+                }
+                p.axes = mask;
+                sendInputs();
+                return true;
+            }
+        }
+        return super.dispatchGenericMotionEvent(e);
+    }
     private static final class Screen implements GLSurfaceView.Renderer {
         private final GameActivity owner;private int lastLeaderboardMode,lastBoardProfile=-1;
         Screen(GameActivity activity){owner=activity;}
