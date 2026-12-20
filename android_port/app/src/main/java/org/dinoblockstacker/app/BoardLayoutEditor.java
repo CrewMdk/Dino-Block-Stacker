@@ -26,11 +26,11 @@ final class BoardLayoutEditor extends FrameLayout {
         if(!live)setBackgroundColor(0xff122238);
         canvas=new BoardCanvas(context);addView(canvas,new LayoutParams(-1,-1));
         LinearLayout tools=new LinearLayout(context);tools.setGravity(Gravity.CENTER_VERTICAL);tools.setPadding(dp(6),0,dp(6),0);tools.setBackgroundColor(0xee101821);
-        TextView title=new TextView(context);title.setText(live?BoardLayouts.NAMES[id-1]+" | game keeps running":"Board layout preview");title.setTextColor(0xffdbe3ef);title.setTextSize(12);title.setPadding(dp(8),0,dp(8),0);tools.addView(title);
-        full=new CheckBox(context);full.setText("Full screen");full.setTextColor(0xffdbe3ef);full.setTextSize(12);tools.addView(full);
+        TextView title=new TextView(context);title.setText(live?BoardLayouts.NAMES[id-1]+" | game keeps running":"Vista previa del diseño del tablero");title.setTextColor(0xffdbe3ef);title.setTextSize(12);title.setPadding(dp(8),0,dp(8),0);tools.addView(title);
+        full=new CheckBox(context);full.setText("Pantalla completa");full.setTextColor(0xffdbe3ef);full.setTextSize(12);tools.addView(full);
         full.setOnCheckedChangeListener((button,value)->{if(suppress||!ready||profile>2)return;state.full=value;state.custom=true;fitAll();notifyChanged();});
-        tools.addView(button("Smaller",()->resize(.9f)));tools.addView(button("Larger",()->resize(1.1f)));tools.addView(button("Reset",()->{state=BoardLayouts.defaults(profile,getWidth(),getHeight(),profile>2);selected=0;syncToggle();notifyChanged();}));
-        tools.addView(button("Cancel",this::cancel));save=button("Save",this::save);tools.addView(save);
+        tools.addView(button("Reducir",()->resize(.9f)));tools.addView(button("Aumentar",()->resize(1.1f)));tools.addView(button("Reiniciar",()->{state=BoardLayouts.defaults(profile,getWidth(),getHeight(),profile>2);selected=0;syncToggle();notifyChanged();}));
+        tools.addView(button("Cancelar",this::cancel));save=button("Guardar",this::save);tools.addView(save);
         HorizontalScrollView bar=new HorizontalScrollView(context);bar.setHorizontalScrollBarEnabled(false);bar.addView(tools);addView(bar,new LayoutParams(-1,dp(48),Gravity.TOP));
         status=new TextView(context);status.setTextColor(0xffdbe3ef);status.setTextSize(12);status.setGravity(Gravity.CENTER);status.setBackgroundColor(0xee101821);status.setPadding(dp(6),dp(5),dp(6),dp(5));addView(status,new LayoutParams(-1,-2,Gravity.BOTTOM));
     }
@@ -47,11 +47,11 @@ final class BoardLayoutEditor extends FrameLayout {
     private void fitAll(){if(!ready)return;for(int i=0;i<BoardLayouts.count(profile);i++)fit(i);}
     private RectF rect(int slot,boolean label){viewBounds();int o=slot*3;float h=state.pose[o+2]*viewport.height(),w=h*aspect(slot);float cx=viewport.left+state.pose[o]*viewport.width(),cy=viewport.top+state.pose[o+1]*viewport.height();return new RectF(cx-w/2,cy-h/2-(label?header()*viewport.height():0),cx+w/2,cy+h/2);}
     private boolean overlap(){for(int i=0;i<BoardLayouts.count(profile);i++)for(int j=i+1;j<BoardLayouts.count(profile);j++){RectF a=rect(i,true),b=rect(j,true);a.inset(1,1);b.inset(1,1);if(RectF.intersects(a,b))return true;}return false;}
-    private void refresh(){if(!ready)return;boolean clash=overlap();save.setEnabled(!clash);status.setText(clash?"Boards overlap - drag them apart before saving.":(selected==0?"Your board":"Opponent "+selected)+" | drag to move | pinch or use Smaller / Larger | Save keeps this mode only");canvas.invalidate();}
+    private void refresh(){if(!ready)return;boolean clash=overlap();save.setEnabled(!clash);status.setText(clash?"Los tableros se superponen - Sepáralos antes de guardar.":(selected==0?"Tu tablero":"Oponente "+selected)+" | arrastrar para mover | Pellizca o usa «Reducir» / «Aumentar» | Guardar conserva solo este modo");canvas.invalidate();}
     private void notifyChanged(){if(!ready)return;fitAll();changed.apply(state.copy());refresh();}
     private void resize(float factor){if(!ready)return;state.custom=true;state.pose[selected*3+2]*=factor;fit(selected);notifyChanged();}
     void cancel(){if(ready)changed.apply(original.copy());closed.close(false);}
-    private void save(){if(!ready||overlap())return;if(!BoardLayouts.save(getContext(),state)){Toast.makeText(getContext(),"Layout could not be saved",Toast.LENGTH_SHORT).show();return;}changed.apply(state.copy());original=state.copy();Toast.makeText(getContext(),"Saved: "+BoardLayouts.NAMES[profile-1],Toast.LENGTH_SHORT).show();closed.close(true);}
+    private void save(){if(!ready||overlap())return;if(!BoardLayouts.save(getContext(),state)){Toast.makeText(getContext(),"Layout could not be saved",Toast.LENGTH_SHORT).show();return;}changed.apply(state.copy());original=state.copy();Toast.makeText(getContext(),"Guardado: "+BoardLayouts.NAMES[profile-1],Toast.LENGTH_SHORT).show();closed.close(true);}
     private static float clamp(float v,float lo,float hi){return Math.max(lo,Math.min(hi,v));}
     private final class BoardCanvas extends View {
         private int pointer=-1;private float dx,dy;
@@ -61,7 +61,7 @@ final class BoardLayoutEditor extends FrameLayout {
             if(!live){paint.setStyle(Paint.Style.FILL);paint.setColor(0xff1c3550);c.drawRect(viewport,paint);}
             for(int i=BoardLayouts.count(profile)-1;i>=0;i--){RectF r=rect(i,false);if(!live){paint.setStyle(Paint.Style.FILL);paint.setColor(i==0?0xff315475:0xff24425c);c.drawRect(r,paint);}
                 paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(i==selected?3:1));paint.setColor(clash?0xfff1a0aa:i==selected?0xffffd166:0xff7dd9e8);c.drawRect(r,paint);
-                paint.setStyle(Paint.Style.FILL);paint.setTextSize(dp(13));paint.setTypeface(Typeface.DEFAULT_BOLD);c.drawText(i==0?"YOU":"OPPONENT "+i,r.left+dp(5),r.top+dp(18),paint);
+                paint.setStyle(Paint.Style.FILL);paint.setTextSize(dp(13));paint.setTypeface(Typeface.DEFAULT_BOLD);c.drawText(i==0?"TU":"OPONENTE "+i,r.left+dp(5),r.top+dp(18),paint);
             }
         }
         @Override public boolean onTouchEvent(android.view.MotionEvent e){if(!ready)return true;pinch.onTouchEvent(e);int a=e.getActionMasked();

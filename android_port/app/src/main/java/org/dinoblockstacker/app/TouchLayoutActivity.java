@@ -43,11 +43,11 @@ public final class TouchLayoutActivity extends MusicMenuActivity {
         row.addView(selection);
         touchPad.setSelectionListener((label, percent) -> selection.setText(label + "  " + percent + "%"));
 
-        row.addView(button("Smaller", v -> touchPad.resizeSelected(.85f)));
-        row.addView(button("Larger", v -> touchPad.resizeSelected(1.15f)));
-        row.addView(button("Reset", v -> { touchPad.resetToDefaults(); Toast.makeText(this, "Defaults restored in editor. Save to keep them.", Toast.LENGTH_SHORT).show(); }));
-        row.addView(button("Cancel", v -> finish()));
-        row.addView(button("Save", v -> { touchPad.saveLayout(); Toast.makeText(this, "Touch layout saved", Toast.LENGTH_SHORT).show(); finish(); }));
+        row.addView(button("Reducir", v -> touchPad.resizeSelected(.85f)));
+        row.addView(button("Aumentar", v -> touchPad.resizeSelected(1.15f)));
+        row.addView(button("Reiniciar", v -> { touchPad.resetToDefaults(); Toast.makeText(this, "Se restauraron los valores predeterminados. Guarda para mantenerlos.", Toast.LENGTH_SHORT).show(); }));
+        row.addView(button("Cancelar", v -> finish()));
+        row.addView(button("Guardar", v -> { touchPad.saveLayout(); Toast.makeText(this, "Distribución táctil guardada", Toast.LENGTH_SHORT).show(); finish(); }));
 
         HorizontalScrollView toolbar = new HorizontalScrollView(this);
         toolbar.setHorizontalScrollBarEnabled(false);
@@ -56,7 +56,7 @@ public final class TouchLayoutActivity extends MusicMenuActivity {
         root.addView(toolbar, top);
 
         TextView hint = new TextView(this);
-        hint.setText("Tap a button to select it. Drag to move. Use Smaller / Larger to resize each button.");
+        hint.setText("Toca un botón para seleccionarlo. Arrástralo para moverlo. Usa «Reducir» o «Aumentar» para cambiar el tamaño de cada botón.");
         hint.setTextSize(12);
         hint.setGravity(Gravity.CENTER);
         hint.setTextColor(0xffdbe3ef);

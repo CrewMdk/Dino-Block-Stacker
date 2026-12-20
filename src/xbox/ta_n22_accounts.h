@@ -104,7 +104,7 @@ static bool accountOpen(void){
  uint8_t key[32],secret[32];memcpy(key,ta_n17_account_key,sizeof key);
  if(XNetRandom(secret,sizeof secret)){strcpy(accountNotice,"LA CONFIGURACION DE RED DE LA CUENTA HA FALLADO");return false;}int result=ta_account_init(&accountLink,secret,key);memset(secret,0,sizeof secret);return result==0;
 }
-static const char*accountStatus(unsigned s){if(s==13)return "ESTABLECER UNA ZONA HORARIA O UNA FECHA/HORA MANUAL";if(s==19)return "INTRODUCE TU FECHA Y HORA LOCALES ACTUALES";if(s==14)return "FECHA NO VALIDA O INTERVALO DE CAMBIO AL HORARIO DE VERANO";if(s==15)return "ELIGE UNA FECHA FUTURA DENTRO DEL PLAZO DE UN AÑO";if(s==16)return "EVENTO O JUGADOR YA NO DISPONIBLE";if(s==17)return "SOLO EL ORGANIZADOR PUEDE CAMBIAR ESTE EVENTO";if(s==18)return "LIMITE DE EVENTOS ALCANZADO: CANCELA UN EVENTO ANTIGUO";return s==2?"NOMBRE DE USUARIO YA OCUPADO":s==3?"ERROR AL INICIAR SESION: COMPRUEBA LA CONTRASEÑA.":s==4?"ESPERE UN MOMENTO Y VUELVA A INTENTARLO":s==5?"POR FAVOR, INICIA SESION PRIMERO":s==6?"PARTIDO NO VALIDO PARA LA CLASIFICACION":s==7?"A LA ESPERA DE LOS RESULTADOS DE AMBOS ENCUENTROS":s==8?"LOS RESULTADOS DIFIEREN - LAS ESTADISTICAS PERMANECEN SIN CAMBIOS":s==10?"MENSAJE BLOQUEADO: DISCURSO DE ODIO":s==11?"BAJA EL RITMO - VUELVE A INTENTARLO":s==12?"MENSAJE DE CHAT NO VALIDO":"COMPRUEBA EL NOMBRE Y LA CONTRASEÑA";}
+static const char*accountStatus(unsigned s){if(s==13)return "ESTABLECER UNA ZONA HORARIA O UNA FECHA/HORA MANUAL";if(s==19)return "INTRODUCE TU FECHA Y HORA LOCALES ACTUALES";if(s==14)return "FECHA NO VALIDA O INTERVALO DE CAMBIO AL HORARIO DE VERANO";if(s==15)return "ELIGE UNA FECHA FUTURA DENTRO DEL PLAZO DE UN AÑO";if(s==16)return "EVENTO O JUGADOR YA NO DISPONIBLE";if(s==17)return "SOLO EL ORGANIZADOR PUEDE CAMBIAR ESTE EVENTO";if(s==18)return "LIMITE DE EVENTOS ALCANZADO: CANCELA UN EVENTO ANTIGUO";return s==2?"NOMBRE DE USUARIO YA OCUPADO":s==3?"ERROR AL INICIAR SESION: COMPRUEBA LA CONTRASENA.":s==4?"ESPERE UN MOMENTO Y VUELVA A INTENTARLO":s==5?"POR FAVOR, INICIA SESION PRIMERO":s==6?"PARTIDO NO VALIDO PARA LA CLASIFICACION":s==7?"A LA ESPERA DE LOS RESULTADOS DE AMBOS ENCUENTROS":s==8?"LOS RESULTADOS DIFIEREN - LAS ESTADISTICAS PERMANECEN SIN CAMBIOS":s==10?"MENSAJE BLOQUEADO: DISCURSO DE ODIO":s==11?"BAJA EL RITMO - VUELVE A INTENTARLO":s==12?"MENSAJE DE CHAT NO VALIDO":"COMPRUEBA EL NOMBRE Y LA CONTRASENA";}
 static bool accountCall(unsigned command,const void*data,unsigned bytes,const char*label,bool quiet=false){
  accountLastStatus=-1;
  if(!accountLink.ready){strcpy(accountNotice,"ACTUALIZAR SERVIDOR Y COPIAR CLAVE DE CUENTA");return false;}
@@ -189,9 +189,9 @@ static bool accountKeyboard(const char*title,const char*label,char*out,unsigned 
   if((pressed&2)||((pressed&1)&&key==38)){if(length)value[--length]=0;}
   else if((pressed&1)&&key<38&&length<maximum){value[length++]=keys[key];value[length]=0;}
   if(((pressed&8)||((pressed&1)&&key==39))&&length>=minimum){memcpy(out,value,length+1);memset(value,0,sizeof value);return true;}
-  char hint[80];snprintf(hint,sizeof hint,"%u A %u PERSONAJES%s",minimum,maximum,password?" - CONTRASEÑA OCULTA":" - A-Z 0-9 - _");accountFrame(title,hint);char shown[40]={0};if(password)memset(shown,'X',length);else memcpy(shown,value,length);ta_menu_text(screen,42,156,label,uiMuted,2);ta_menu_text(screen,42,179,shown,uiText,3);
+  char hint[80];snprintf(hint,sizeof hint,"%u A %u CARACTERES%s",minimum,maximum,password?" - CONTRASENA OCULTA":" - A-Z 0-9 - _");accountFrame(title,hint);char shown[40]={0};if(password)memset(shown,'X',length);else memcpy(shown,value,length);ta_menu_text(screen,42,156,label,uiMuted,2);ta_menu_text(screen,42,179,shown,uiText,3);
   for(unsigned k=0;k<40;k++){unsigned x=48+(k%8)*54,y=224+(k/8)*30;menuTouchAction(x-5,y-7,52,26,0x1000001u|(k<<16));if(k==key)accountHighlight(x-5,y-7,52,26);char ch[2]={k<38?keys[k]:' ',0};ta_vs_lan_text_box(screen,x,y,44,14,k==38?"DEL":k==39?"DONE":ch,k==key?uiGold:uiText,2);}
-  accountFooter("D-PAD MOVER  A SELECCIONAR  B CANCELAR","DEL: ERASE   DONE: CONTINUE");
+  accountFooter("D-PAD MOVER  A SELECCIONAR  B CANCELAR","DEL: BORRAR   DONE: CONTINUAR");
  }
 }
 static bool accountAuthenticate(unsigned command,const char*name,const void*credential){
@@ -206,7 +206,7 @@ static bool accountAuthenticate(unsigned command,const char*name,const void*cred
 static void accountRemoveMenu(void){
  unsigned selected=profileActive;TaMenuPad pad;menuBegin(&pad);for(;;){unsigned pressed=menuRead(&pad);if(pump(false)||pressed&0x100)return;selected=menuMove(selected,profileCount+1,pressed);
   if(pressed&1){if(selected==profileCount)return;if(accountAuthenticated&&!strcmp(ownProfile.name,savedProfiles[selected].name)){accountAuthenticated=false;memset(&ownProfile,0,sizeof ownProfile);}for(unsigned i=selected;i+1<profileCount;i++)savedProfiles[i]=savedProfiles[i+1];memset(&savedProfiles[--profileCount],0,sizeof savedProfiles[0]);if(profileActive==selected)profileActive=0;else if(profileActive>selected)profileActive--;if(profileActive>=profileCount)profileActive=0;accountProfiles(true);strcpy(accountNotice,"ELIMINADO UNICAMENTE DE ESTA XBOX");return;}
-  accountFrame("ELIMINAR PERFIL LOCAL","SE MANTENDRA UN REGISTRO DE LA CUENTA Y LAS ESTADISTICAS EN LINEA.");unsigned first=selected>5?selected-5:0;for(unsigned row=0;row<6&&first+row<profileCount+1;row++){unsigned i=first+row;menuRow(160+row*36,i<profileCount?savedProfiles[i].name:"BACK",i==selected);}accountFooter("D-PAD MOVER  A ELIMINAR  B ATRAS",NULL);
+  accountFrame("ELIMINAR PERFIL LOCAL","SE MANTENDRA UN REGISTRO DE LA CUENTA Y LAS ESTADISTICAS EN LINEA");unsigned first=selected>5?selected-5:0;for(unsigned row=0;row<6&&first+row<profileCount+1;row++){unsigned i=first+row;menuRow(160+row*36,i<profileCount?savedProfiles[i].name:"ATRAS",i==selected);}accountFooter("D-PAD MOVER  A ELIMINAR  B ATRAS",NULL);
  }
 }
 static void accountProfileMenu(void){
@@ -216,19 +216,19 @@ static void accountProfileMenu(void){
    if(selected<profileCount){
     if(accountAuthenticated&&!strcmp(ownProfile.name,savedProfiles[selected].name))return;
     if(accountAuthenticate(3,savedProfiles[selected].name,savedProfiles[selected].token))return;
-    if(accountLastStatus==3){char pass[33]={0};bool ok=accountKeyboard("INICIAR SESION","CONTRASEÑA",pass,32,true)&&accountAuthenticate(2,savedProfiles[selected].name,pass);memset(pass,0,sizeof pass);if(ok)return;}
+    if(accountLastStatus==3){char pass[33]={0};bool ok=accountKeyboard("INICIAR SESION","CONTRASENA",pass,32,true)&&accountAuthenticate(2,savedProfiles[selected].name,pass);memset(pass,0,sizeof pass);if(ok)return;}
    }else if(selected==profileCount+3)return;
    else if(selected==profileCount+2){accountRemoveMenu();selected=profileActive;}
-   else if(profileCount==8)strcpy(accountNotice,"REMOVE A LOCAL PROFILE FIRST");
+   else if(profileCount==8)strcpy(accountNotice,"ELIMINA PRIMERO UN PERFIL LOCAL");
    else{char name[16]={0},pass[33]={0},confirm[33]={0};bool create=selected==profileCount;
-    if(accountKeyboard(create?"CREAR PERFIL":"INICIAR SESION","NOMBRE DE USUARIO",name,15,false,create?4:3)&&accountKeyboard(create?"CREATE PROFILE":"SIGN IN","CONTRASEÑA",pass,32,true)){
-     if(!create||(accountKeyboard("CONFIRMAR CONTRASEÑA","CONTRASEÑA",confirm,32,true)&&!strcmp(pass,confirm))){bool ok=accountAuthenticate(create?1:2,name,pass);memset(pass,0,sizeof pass);memset(confirm,0,sizeof confirm);if(ok)return;}else strcpy(accountNotice,"LAS CONTRASEÑAS NO COINCIDEN");}
+    if(accountKeyboard(create?"CREAR PERFIL":"INICIAR SESION","NOMBRE DE USUARIO",name,15,false,create?4:3)&&accountKeyboard(create?"CREAR PERFIL":"INICIAR SESION","CONTRASENA",pass,32,true)){
+     if(!create||(accountKeyboard("CONFIRMAR CONTRASENA","CONTRASENA",confirm,32,true)&&!strcmp(pass,confirm))){bool ok=accountAuthenticate(create?1:2,name,pass);memset(pass,0,sizeof pass);memset(confirm,0,sizeof confirm);if(ok)return;}else strcpy(accountNotice,"LAS CONTRASENAS NO COINCIDEN");}
     memset(pass,0,sizeof pass);memset(confirm,0,sizeof confirm);
    }
    menuBegin(&pad);
   }
   accountFrame("PERFILES",accountNotice);unsigned first=selected>5?selected-5:0;
-  for(unsigned row=0;row<6&&first+row<profileCount+4;row++){unsigned i=first+row;char text[64];if(i<profileCount)snprintf(text,sizeof text,"%s%s",savedProfiles[i].name,accountAuthenticated&&!strcmp(ownProfile.name,savedProfiles[i].name)?" - ACTIVO":"");else strcpy(text,i==profileCount?"CREAR PERFIL":i==profileCount+1?"INICIAR SESION / RECUPERAR":i==profileCount+2?"ELIMINAR PERFIL LOCAL":"ATRAS");menuRow(160+row*36,text,i==selected);}
+  for(unsigned row=0;row<6&&first+row<profileCount+4;row++){unsigned i=first+row;char text[64];if(i<profileCount)snprintf(text,sizeof text,"%s%s",savedProfiles[i].name,accountAuthenticated&&!strcmp(ownProfile.name,savedProfiles[i].name)?" - ACTIVO":"");else strcpy(text,i==profileCount?"CREAR PERFIL":i==profileCount+1?"INICIAR SESION":i==profileCount+2?"ELIMINAR PERFIL LOCAL":"ATRAS");menuRow(160+row*36,text,i==selected);}
   accountFooter("D-PAD MOVER  A SELECCIONAR  B ATRAS","LOS PERFILES GUARDADOS INICIAN SESION AUTOMATICAMENTE");
  }
 }
