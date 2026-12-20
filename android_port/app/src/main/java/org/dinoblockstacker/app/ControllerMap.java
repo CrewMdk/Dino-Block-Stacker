@@ -28,6 +28,7 @@ public final class ControllerMap {
                 return 0x200;
             case KeyEvent.KEYCODE_BUTTON_START:
             case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
                 return 8;
             case KeyEvent.KEYCODE_BUTTON_SELECT:
             case KeyEvent.KEYCODE_SPACE:
@@ -39,10 +40,6 @@ public final class ControllerMap {
                 return 0x1000;
             case KeyEvent.KEYCODE_BUTTON_R2:
                 return 0x800;
-            case KeyEvent.KEYCODE_BUTTON_START:
-            case KeyEvent.KEYCODE_ENTER:
-            case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                return 8;
             default:
                 return 0;
         }
