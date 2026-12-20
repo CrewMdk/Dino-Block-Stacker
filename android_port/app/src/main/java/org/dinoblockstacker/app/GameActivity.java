@@ -654,43 +654,43 @@ public final class GameActivity extends Activity implements InputManager.InputDe
     }
 
     // Android TV
-    // private Pad pad(int id) {
-    //     Pad p = pads.get(id);
-    //     if (p != null) return p;
-    //     InputDevice dev = InputDevice.getDevice(id);
-    //     if (dev != null && dev.isVirtual() && pads.size() >= 2) return null;
-    //     boolean[] used = new boolean[2];
-    //     for (Pad q : pads.values()) used[q.slot] = true;
-    //     int slot = !used[0] ? 0 : !used[1] ? 1 : -1;
-    //     if (slot < 0) {
-    //         if (dev != null && !dev.isVirtual()) {
-    //             for (Map.Entry<Integer, Pad> entry : pads.entrySet()) {
-    //                 InputDevice other = InputDevice.getDevice(entry.getKey());
-    //                 if (other == null || other.isVirtual()) {
-    //                     slot = entry.getValue().slot;
-    //                     pads.remove(entry.getKey());
-    //                     break;
-    //                 }
-    //             }
-    //         }
-    //         if (slot < 0) return null;
-    //     }
-    //     p = new Pad(slot);
-    //     pads.put(id, p);
-    //     return p;
-    // }
-
     private Pad pad(int id) {
         Pad p = pads.get(id);
         if (p != null) return p;
+        InputDevice dev = InputDevice.getDevice(id);
+        if (dev != null && dev.isVirtual() && pads.size() >= 2) return null;
         boolean[] used = new boolean[2];
         for (Pad q : pads.values()) used[q.slot] = true;
         int slot = !used[0] ? 0 : !used[1] ? 1 : -1;
-        if (slot < 0) return null;
+        if (slot < 0) {
+            if (dev != null && !dev.isVirtual()) {
+                for (Map.Entry<Integer, Pad> entry : pads.entrySet()) {
+                    InputDevice other = InputDevice.getDevice(entry.getKey());
+                    if (other == null || other.isVirtual()) {
+                        slot = entry.getValue().slot;
+                        pads.remove(entry.getKey());
+                        break;
+                    }
+                }
+            }
+            if (slot < 0) return null;
+        }
         p = new Pad(slot);
         pads.put(id, p);
         return p;
     }
+
+    // private Pad pad(int id) {
+    //     Pad p = pads.get(id);
+    //     if (p != null) return p;
+    //     boolean[] used = new boolean[2];
+    //     for (Pad q : pads.values()) used[q.slot] = true;
+    //     int slot = !used[0] ? 0 : !used[1] ? 1 : -1;
+    //     if (slot < 0) return null;
+    //     p = new Pad(slot);
+    //     pads.put(id, p);
+    //     return p;
+    // }
 
     private void sendInputs() {
         nativeTouchButtons(touchMask);
