@@ -15,11 +15,3 @@ target_include_directories(dinoblockstacker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}
 target_compile_definitions(dinoblockstacker PRIVATE ${TA_ANDROID_DEFINES})
 target_compile_options(dinoblockstacker PRIVATE -O3 -fno-strict-aliasing -Wno-format-security)
 target_link_libraries(dinoblockstacker PRIVATE android log m)
-if(ANDROID_ABI STREQUAL "armeabi-v7a")
-  target_compile_options(dinoblockstacker PRIVATE
-    -mfpu=vfpv3-d16
-    -mfloat-abi=softfp
-  )
-  # opcional pero recomendable:
-  # -DANDROID_ARM_NEON=FALSE
-endif()
