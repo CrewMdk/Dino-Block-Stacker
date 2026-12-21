@@ -9,13 +9,14 @@ jobs:
   build-android:
     name: Build Android Release APK
     runs-on: ubuntu-26.04
+    if: true
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -113,7 +114,7 @@ jobs:
           done
 
       - name: Upload signed APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: DinoBlockStacker-v1.3.0
           path: out/DinoBlockStackerAndroid/*.apk
@@ -126,23 +127,36 @@ jobs:
   build-windows:
     name: Build Windows x64 Release
     runs-on: windows-2022
+    if: true
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.10'
 
       - name: Setup MSVC developer environment
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $installPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $installPath) {
+            throw "No se encontró una instalación de Visual Studio con herramientas de C++."
+          }
+          $vcvars = Join-Path $installPath "VC\Auxiliary\Build\vcvarsall.bat"
+          $envDump = cmd /c "`"$vcvars`" x64 >nul && set"
+          foreach ($line in $envDump) {
+            if ($line -match '^([^=]+)=(.*)$') {
+              [System.Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process')
+              Add-Content -Path $env:GITHUB_ENV -Value "$($matches[1])=$($matches[2])"
+            }
+          }
 
       - name: Cache LLVM, Ninja and build outputs
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             C:\tools\llvm
@@ -214,7 +228,7 @@ jobs:
           Remove-Item -Path $raw, (Join-Path $dir "fixed.manifest") -ErrorAction SilentlyContinue
 
       - name: Upload Windows
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: DinoBlockStacker-v1.3.0-Windows-x64
           path: |
