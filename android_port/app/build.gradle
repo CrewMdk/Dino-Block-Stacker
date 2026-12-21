@@ -6,6 +6,13 @@ android {
     compileSdk 34
     ndkVersion '27.3.13750724'
     androidResources { noCompress += ['wav'] }
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     defaultConfig {
         applicationId 'org.dinoblockstacker.app'
         minSdk 24
