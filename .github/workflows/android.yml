@@ -1,130 +1,130 @@
 name: Build Android Release APK
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'android_port/**'
-      - 'src/**'
-      - 'tools/**'
-      - 'release_identity.json'
-      - 'rxdk.project.json'
-      - '.github/workflows/android.yml'
-  workflow_dispatch:
+    push:
+        branches: [ main ]
+        paths:
+            - 'android_port/**'
+            - 'src/**'
+            - 'tools/**'
+            - 'release_identity.json'
+            - 'rxdk.project.json'
+            - '.github/workflows/android.yml'
+    workflow_dispatch:
 
 jobs:
-  build-android:
-    runs-on: ubuntu-26.04
+    build-android:
+        runs-on: ubuntu-26.04
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+            - name: Set up Python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: '3.12'
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: '17'
+            - name: Set up JDK 17
+              uses: actions/setup-java@v5
+              with:
+                  distribution: 'temurin'
+                  java-version: '17'
 
-      - name: Setup Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+            - name: Setup Gradle cache
+              uses: gradle/actions/setup-gradle@v4
 
-      - name: Install Android SDK, NDK & CMake
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-        run: |
-          SDKMANAGER="/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            SDKMANAGER="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)"
-          fi
-          yes | "$SDKMANAGER" --sdk_root=/usr/local/lib/android/sdk --licenses > /dev/null || true
-          "$SDKMANAGER" --sdk_root=/usr/local/lib/android/sdk --install \
-            "platform-tools" \
-            "platforms;android-34" \
-            "build-tools;34.0.0" \
-            "cmake;3.22.1" \
-            "ndk;27.3.13750724"
+            - name: Install Android SDK, NDK & CMake
+              env:
+                  ANDROID_HOME: /usr/local/lib/android/sdk
+                  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+              run: |
+                  SDKMANAGER="/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager"
+                  if [ ! -x "$SDKMANAGER" ]; then
+                    SDKMANAGER="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)"
+                  fi
+                  yes | "$SDKMANAGER" --sdk_root=/usr/local/lib/android/sdk --licenses > /dev/null || true
+                  "$SDKMANAGER" --sdk_root=/usr/local/lib/android/sdk --install \
+                    "platform-tools" \
+                    "platforms;android-34" \
+                    "build-tools;34.0.0" \
+                    "cmake;3.22.1" \
+                    "ndk;27.3.13750724"
 
-      - name: Prepare Android sources & public key
-        env:
-          SERVER_PUBLIC_KEY_HEX: ${{ secrets.SERVER_PUBLIC_KEY_HEX }}
-        run: |
-          if [ -z "$SERVER_PUBLIC_KEY_HEX" ]; then
-            echo "Falta el secret SERVER_PUBLIC_KEY_HEX (64 hex chars)."
-            exit 1
-          fi
-          printf '%s' "$SERVER_PUBLIC_KEY_HEX" > /tmp/server-public-key.hex
-          python3 android_port/tools/prepare_android.py /tmp/server-public-key.hex
-          printf 'sdk.dir=%s\n' "/usr/local/lib/android/sdk" > android_port/local.properties
+            - name: Prepare Android sources & public key
+              env:
+                  SERVER_PUBLIC_KEY_HEX: ${{ secrets.SERVER_PUBLIC_KEY_HEX }}
+              run: |
+                  if [ -z "$SERVER_PUBLIC_KEY_HEX" ]; then
+                    echo "Falta el secret SERVER_PUBLIC_KEY_HEX (64 hex chars)."
+                    exit 1
+                  fi
+                  printf '%s' "$SERVER_PUBLIC_KEY_HEX" > /tmp/server-public-key.hex
+                  python3 android_port/tools/prepare_android.py /tmp/server-public-key.hex
+                  printf 'sdk.dir=%s\n' "/usr/local/lib/android/sdk" > android_port/local.properties
 
-      - name: Configure release signing keystore
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: |
-          mkdir -p /tmp/signing
-          STORE_PATH="/tmp/signing/dinoblockstacker-release.jks"
-          PASS_PATH="/tmp/signing/dinoblockstacker-release.pass"
+            - name: Configure release signing keystore
+              env:
+                  ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+                  ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+              run: |
+                  mkdir -p /tmp/signing
+                  STORE_PATH="/tmp/signing/dinoblockstacker-release.jks"
+                  PASS_PATH="/tmp/signing/dinoblockstacker-release.pass"
 
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$STORE_PATH"
-            printf '%s' "$ANDROID_KEYSTORE_PASSWORD" > "$PASS_PATH"
-          else
-            echo "AVISO: No hay secrets de firma; generando keystore temporal solo para pruebas de CI."
-            head -c 36 /dev/urandom | base64 | tr -d '\n' > "$PASS_PATH"
-            keytool -genkeypair \
-              -keystore "$STORE_PATH" \
-              -storetype PKCS12 \
-              -storepass:file "$PASS_PATH" \
-              -keypass:file "$PASS_PATH" \
-              -alias dinoblockstacker \
-              -keyalg RSA \
-              -keysize 3072 \
-              -validity 10000 \
-              -dname 'CN=Dino Block Stacker'
-          fi
+                  if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ]; then
+                    echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$STORE_PATH"
+                    printf '%s' "$ANDROID_KEYSTORE_PASSWORD" > "$PASS_PATH"
+                  else
+                    echo "AVISO: No hay secrets de firma; generando keystore temporal solo para pruebas de CI."
+                    head -c 36 /dev/urandom | base64 | tr -d '\n' > "$PASS_PATH"
+                    keytool -genkeypair \
+                      -keystore "$STORE_PATH" \
+                      -storetype PKCS12 \
+                      -storepass:file "$PASS_PATH" \
+                      -keypass:file "$PASS_PATH" \
+                      -alias dinoblockstacker \
+                      -keyalg RSA \
+                      -keysize 3072 \
+                      -validity 10000 \
+                      -dname 'CN=Dino Block Stacker'
+                  fi
 
-          echo "::add-mask::$(cat "$PASS_PATH")"
-          echo "DBS_SIGNING_STORE_FILE=$STORE_PATH" >> "$GITHUB_ENV"
-          echo "DBS_SIGNING_STORE_PASSWORD=$(cat "$PASS_PATH")" >> "$GITHUB_ENV"
+                  echo "::add-mask::$(cat "$PASS_PATH")"
+                  echo "DBS_SIGNING_STORE_FILE=$STORE_PATH" >> "$GITHUB_ENV"
+                  echo "DBS_SIGNING_STORE_PASSWORD=$(cat "$PASS_PATH")" >> "$GITHUB_ENV"
 
-      - name: Build release APK with Gradle
-        working-directory: android_port
-        run: |
-          chmod +x gradlew 2>/dev/null || true
-          if [ -x "./gradlew" ]; then
-            ./gradlew --no-daemon :app:assembleRelease --stacktrace
-          else
-            gradle --no-daemon :app:assembleRelease --stacktrace
-          fi
+            - name: Build release APK with Gradle
+              working-directory: android_port
+              run: |
+                  chmod +x gradlew 2>/dev/null || true
+                  if [ -x "./gradlew" ]; then
+                    ./gradlew --no-daemon :app:assembleRelease --stacktrace
+                  else
+                    gradle --no-daemon :app:assembleRelease --stacktrace
+                  fi
 
-      - name: Package & verify APK signature
-        run: |
-          VERSION=$(python3 -c "import json; print(json.load(open('release_identity.json'))['version'])")
-          mkdir -p out/DinoBlockStackerAndroid
-          DEST="out/DinoBlockStackerAndroid/DinoBlockStacker-${VERSION}.apk"
-          cp android_port/app/build/outputs/apk/release/app-release.apk "$DEST"
-          /usr/local/lib/android/sdk/build-tools/34.0.0/apksigner verify --verbose "$DEST"
+            - name: Package & verify APK signature
+              run: |
+                  VERSION=$(python3 -c "import json; print(json.load(open('release_identity.json'))['version'])")
+                  mkdir -p out/DinoBlockStackerAndroid
+                  DEST="out/DinoBlockStackerAndroid/DinoBlockStacker-${VERSION}.apk"
+                  cp android_port/app/build/outputs/apk/release/app-release.apk "$DEST"
+                  /usr/local/lib/android/sdk/build-tools/34.0.0/apksigner verify --verbose "$DEST"
 
-          echo "Native libraries packaged in the APK:"
-          unzip -l "$DEST" | grep 'libdinoblockstacker.so' || true
-          for ABI in arm64-v8a armeabi-v7a x86_64; do
-            unzip -l "$DEST" | grep -q "lib/${ABI}/libdinoblockstacker.so" || { echo "Falta la libreria nativa para ${ABI}"; exit 1; }
-          done
+                  echo "Native libraries packaged in the APK:"
+                  unzip -l "$DEST" | grep 'libdinoblockstacker.so' || true
+                  for ABI in arm64-v8a armeabi-v7a x86_64; do
+                    unzip -l "$DEST" | grep -q "lib/${ABI}/libdinoblockstacker.so" || { echo "Falta la libreria nativa para ${ABI}"; exit 1; }
+                  done
 
-      - name: Upload signed APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: dino-block-stacker-android-release
-          path: out/DinoBlockStackerAndroid/*.apk
+            - name: Upload signed APK
+              uses: actions/upload-artifact@v4
+              with:
+                  name: dino-block-stacker-android-release
+                  path: out/DinoBlockStackerAndroid/*.apk
 
-      - name: Cleanup signing credentials
-        if: always()
-        run: |
-          rm -rf /tmp/signing /tmp/server-public-key.hex
+            - name: Cleanup signing credentials
+              if: always()
+              run: |
+                  rm -rf /tmp/signing /tmp/server-public-key.hex
