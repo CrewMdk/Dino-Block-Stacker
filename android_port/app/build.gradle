@@ -12,9 +12,7 @@ android {
         targetSdk 34
         versionCode 10037
         versionName identity.version
-        externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_static', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'; abiFilters 'armeabi-v7a' } } // Solo armeabi-v7a para pruebas
-        // externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_static', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'; abiFilters 'arm64-v8a', 'armeabi-v7a' } }
-        // externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_static', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'; abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' } }
+        externalNativeBuild { cmake { arguments '-DANDROID_STL=c++_static', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'; abiFilters 'arm64-v8a', 'x86_64' } }
     }
     externalNativeBuild { cmake {
         path 'src/main/cpp/CMakeLists.txt'
