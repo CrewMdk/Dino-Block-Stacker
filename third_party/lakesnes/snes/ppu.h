@@ -297,7 +297,14 @@ struct Ppu {
   uint8_t ppu2openBus;
   // pixel buffer (xbgr)
   // times 2 for even and odd frame
+  // armeabi-v7a: the 32-bit stores into this buffer (uint32_t*) must be at
+  // least 4-byte aligned, otherwise ARMv7 can fault (SIGBUS) on paired
+  // STRD/STM accesses. 8 is enough because malloc() is 8-aligned on 32-bit.
+#if defined(__GNUC__) || defined(__clang__)
+  uint8_t pixelBuffer[PPU_ROW_BYTES * 239 * 2] __attribute__((aligned(8)));
+#else
   uint8_t pixelBuffer[PPU_ROW_BYTES * 239 * 2];
+#endif
 #if defined(XBOX_PORT)
   /* Host output representation only; never serialized as SNES state. */
   uint8_t taNative256Row[239 * 2];

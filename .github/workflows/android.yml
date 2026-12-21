@@ -108,6 +108,12 @@ jobs:
           cp android_port/app/build/outputs/apk/release/app-release.apk "$DEST"
           /usr/local/lib/android/sdk/build-tools/34.0.0/apksigner verify --verbose "$DEST"
 
+          echo "Native libraries packaged in the APK:"
+          unzip -l "$DEST" | grep 'libdinoblockstacker.so' || true
+          for ABI in arm64-v8a armeabi-v7a x86_64; do
+            unzip -l "$DEST" | grep -q "lib/${ABI}/libdinoblockstacker.so" || { echo "Falta la libreria nativa para ${ABI}"; exit 1; }
+          done
+
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
