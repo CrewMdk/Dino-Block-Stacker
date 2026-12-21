@@ -1,4 +1,5 @@
 #include "ta_platform.h"
+#include "ta_cycle_counter.h"
 #include <winsockx.h>
 #if defined(TA_DINO_BRAND) && TA_DINO_BRAND
 #define TA_MENU_TITLE "DINO BLOCK STACKER"
@@ -410,7 +411,7 @@ static int beginLobby(const uint8_t*rom,unsigned bytes,unsigned role,bool online
  static const uint8_t rules[]="TA_NATIVE_VS_N9_P0_AUTHORITY_ACTIVE_CAPTURE_OPTIONS_PUBLIC_V1";
 #endif
  ta_rom_sha256(rules,sizeof rules-1,id.rules);
- uint32_t now=GetTickCount();uint64_t nonce=__builtin_readcyclecounter()^((uint64_t)now<<32);if(!nonce)nonce=1;id.seed=(uint32_t)nonce;
+ uint32_t now=GetTickCount();uint64_t nonce=ta_cycle_counter()^((uint64_t)now<<32);if(!nonce)nonce=1;id.seed=(uint32_t)nonce;
 #if defined(TA_VS_FAST_START) && TA_VS_FAST_START
  FILETIME utc;GetSystemTimeAsFileTime(&utc);static uint32_t sessions;
  id.seed^=(uint32_t)(nonce>>32)^utc.dwLowDateTime^utc.dwHighDateTime^(++sessions*0x9e3779b9u)^now;
@@ -576,7 +577,7 @@ extern "C" void TA_LanGame_Run(const uint8_t*rom,unsigned bytes){
      TaVsIdentity id;memset(&id,0,sizeof id);ta_rom_sha256(rom,bytes,id.rom);
      static const uint8_t rules[]="TA_NATIVE_VS_" TA_LAN_BUILD "_P0_AUTHORITY_DELIVERY_MAILBOX_STATIC_P1_RGB_TILES_LEVEL5_V1";
      ta_rom_sha256(rules,sizeof rules-1,id.rules);
-     uint32_t now=GetTickCount();uint64_t nonce=__builtin_readcyclecounter()^((uint64_t)now<<32);if(!nonce)nonce=1;id.seed=(uint32_t)nonce;
+     uint32_t now=GetTickCount();uint64_t nonce=ta_cycle_counter()^((uint64_t)now<<32);if(!nonce)nonce=1;id.seed=(uint32_t)nonce;
      error=ta_vs_lan_init(&lobby,&id,role,nonce,now);state=error?TA_LAN_ERROR:TA_LAN_ADDRESS;
     }
 #endif

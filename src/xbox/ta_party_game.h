@@ -1,3 +1,4 @@
+#include "ta_cycle_counter.h"
 /* Independent party rooms: legacy accounts/ratings and two-player rooms retain
    their existing protocol. All remote boards are presentation-only. */
 extern "C" {
@@ -156,7 +157,7 @@ static void partyTouchSpeed(int y){
  ta_menu_text(screen,40,y,"<",uiGold,2);ta_menu_text(screen,458,y,">",uiGold,2);
 }
 static void runParty(const uint8_t*rom,unsigned bytes,uint32_t joinRoom=0,int hostMode=-1){
- uint64_t nonce=0;XNetRandom((BYTE*)&nonce,sizeof nonce);if(!nonce)nonce=__builtin_readcyclecounter()|1;
+ uint64_t nonce=0;XNetRandom((BYTE*)&nonce,sizeof nonce);if(!nonce)nonce=ta_cycle_counter()|1;
  if(!accountEnsure())return;
  bool verifyAccount=accountAuthenticated;publicPartyBrowsing=false;
  partyClose();discardWarm();TA_Video_SetLanOverlay(NULL,0);

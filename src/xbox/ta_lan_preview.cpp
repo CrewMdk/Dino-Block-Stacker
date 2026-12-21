@@ -1,3 +1,4 @@
+#include "ta_cycle_counter.h"
 #include "ta_platform.h"
 #include <winsockx.h>
 extern "C" {
@@ -26,7 +27,7 @@ extern "C" void TA_LanPreview_Run(const uint8_t*rom,unsigned bytes){
    else {
     TaVsIdentity id;memset(&id,0,sizeof id);ta_rom_sha256(rom,bytes,id.rom);
     static const uint8_t rules[]="TA_NATIVE_VS_N4_LAN_CONNECTION_ONLY_NO_GAME_START";ta_rom_sha256(rules,sizeof rules-1,id.rules);
-    uint64_t nonce=__builtin_readcyclecounter()^((uint64_t)now<<32);if(!nonce)nonce=1;id.seed=(uint32_t)nonce;
+    uint64_t nonce=ta_cycle_counter()^((uint64_t)now<<32);if(!nonce)nonce=1;id.seed=(uint32_t)nonce;
     error=ta_vs_lan_init(&lobby,&id,role,nonce,now);state=error?TA_LAN_ERROR:TA_LAN_ADDRESS;
    }
   }

@@ -1,3 +1,4 @@
+#include "ta_cycle_counter.h"
 #include "ta_menu_touch.h"
 #include "ta_music.h"
 
@@ -1013,7 +1014,7 @@ static void accountPartyDirectoryBegin(void) {
     TaVsIdentity id = lobby.identity;
     static const uint8_t rules[] = "DINO_PARTY_V4_EGG_RANKS";
     ta_rom_sha256(rules, sizeof rules - 1, id.rules);
-    uint64_t nonce = __builtin_readcyclecounter() ^ publicRoom.nonce;
+    uint64_t nonce = ta_cycle_counter() ^ publicRoom.nonce;
     if (!nonce) nonce = 1;
     ta_vs_party_init(&publicPartyDirectory, &id, nonce, profileCount ? savedProfiles[profileActive].name : "PLAYER", GetTickCount());
     accountPartyEndpoint(&publicPartyAddress, &publicPartyPort);

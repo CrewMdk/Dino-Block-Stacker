@@ -14,4 +14,8 @@ add_library(dinoblockstacker SHARED ${SRC} ta_android_udp.c ta_android_os.cpp ta
 target_include_directories(dinoblockstacker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${TA_ROOT}/android_port/generated" "${TA_ROOT}/src/native" "${TA_ROOT}/src/xbox" "${TA_ROOT}/third_party/lakesnes/snes" "${TA_ROOT}/netplay/src")
 target_compile_definitions(dinoblockstacker PRIVATE ${TA_ANDROID_DEFINES})
 target_compile_options(dinoblockstacker PRIVATE -O3 -fno-strict-aliasing -Wno-format-security)
+if(ANDROID_ABI STREQUAL "armeabi-v7a")
+  # Avoid NEON / advanced ARM instructions that some Android TV SoCs reject with SIGILL
+  target_compile_options(dinoblockstacker PRIVATE -mfpu=vfpv3-d16 -mfloat-abi=softfp)
+endif()
 target_link_libraries(dinoblockstacker PRIVATE android log m)

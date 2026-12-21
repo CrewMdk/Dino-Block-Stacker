@@ -1,3 +1,4 @@
+#include "ta_cycle_counter.h"
 #include "ta_r82_cost.h"
 #if TA_R82_COST_ON
 #include "snes.h"
@@ -73,7 +74,7 @@ static uint64_t framePageTicks[TA82_PAGES],framePageChunks[TA82_PAGES];
 extern uint64_t ta_r82_test_clock(void);
 static uint64_t clock82(void){return ta_r82_test_clock();}
 #else
-static inline uint64_t clock82(void){__asm__ __volatile__("" ::: "memory");uint64_t t=__builtin_readcyclecounter();__asm__ __volatile__("" ::: "memory");return t;}
+static inline uint64_t clock82(void){__asm__ __volatile__("" ::: "memory");uint64_t t=ta_cycle_counter();__asm__ __volatile__("" ::: "memory");return t;}
 #endif
 TaR82Token ta_r82_scope_begin(unsigned kind){TaR82Token t={0,0,kind,false};if(ta_r82_active){t.closed=closed82;t.start=clock82();t.active=true;}return t;}
 uint64_t ta_r82_scope_finish(TaR82Token* t){if(!t||!t->active)return 0;t->active=false;uint64_t now=clock82(),child=closed82-t->closed,elapsed=now-t->start;

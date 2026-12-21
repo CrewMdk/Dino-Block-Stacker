@@ -1,3 +1,4 @@
+#include "ta_cycle_counter.h"
 /* R137: independent account presence on the frontend thread, including offline
    play. No threads, blocking authentication, game packets or guest RAM writes. */
 #ifndef TA_N22_PRESENCE_H
@@ -36,7 +37,7 @@ static void taPresenceTick(void){
   FILE*f=fopen("D:\\ta-server.txt","rb");
 #endif
   if(f){char ip[64];unsigned p=TA_N17_PORT;if(fscanf(f,"%63s %u",ip,&p)>=1&&ta_vs_public_ipv4(ip)&&p&&p<65536){address=ta_vs_public_ipv4(ip);port=p;}fclose(f);}
-  uint64_t nonce=__builtin_readcyclecounter()^((uint64_t)now<<32)^(++taPresenceSerial);if(!nonce)nonce=1;
+  uint64_t nonce=ta_cycle_counter()^((uint64_t)now<<32)^(++taPresenceSerial);if(!nonce)nonce=1;
   ta_vs_public_init(&taPresenceRoom,&taPresenceIdentity,nonce,address,(uint16_t)port,taPresenceUdp.localPort,now);taPresenceCountsAt=now-10000u;
  }
  XNADDR local;memset(&local,0,sizeof local);DWORD status=XNetGetTitleXnAddr(&local);
