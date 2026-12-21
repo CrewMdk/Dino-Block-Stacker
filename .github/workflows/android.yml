@@ -93,13 +93,12 @@ jobs:
       - name: Build release APK with Gradle
         working-directory: android_port
         run: |
-          if [ ! -f "./gradlew" ]; then
-            echo "Missing android_port/gradlew; commit the Gradle wrapper."
-            exit 1
+          chmod +x gradlew 2>/dev/null || true
+          if [ -x "./gradlew" ]; then
+            ./gradlew --no-daemon :app:assembleRelease --stacktrace
+          else
+            gradle --no-daemon :app:assembleRelease --stacktrace
           fi
-          chmod +x ./gradlew
-          ./gradlew --version
-          ./gradlew --no-daemon --warning-mode summary :app:assembleRelease --stacktrace
 
       - name: Package & verify APK signature
         run: |
