@@ -31,6 +31,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Install Android SDK, NDK & CMake
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
@@ -87,6 +90,7 @@ jobs:
               -dname 'CN=Dino Block Stacker'
           fi
 
+          echo "::add-mask::$(cat "$PASS_PATH")"
           echo "DBS_SIGNING_STORE_FILE=$STORE_PATH" >> "$GITHUB_ENV"
           echo "DBS_SIGNING_STORE_PASSWORD=$(cat "$PASS_PATH")" >> "$GITHUB_ENV"
 
