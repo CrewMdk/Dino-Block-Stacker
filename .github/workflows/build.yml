@@ -110,13 +110,13 @@ jobs:
           echo "Native libraries packaged in the APK:"
           unzip -l "$DEST" | grep 'libdinoblockstacker.so' || true
           for ABI in arm64-v8a armeabi-v7a x86_64; do
-            unzip -l "$DEST" | grep -q "lib/${ABI}/libdinoblockstacker.so" || { echo "Falta la libreria nativa para ${ABI}"; exit 1; }
+            unzip -l "$DEST" | grep -q "lib/${ABI}/libdinoblockstacker.so" || { echo "The native library is missing for ${ABI}"; exit 1; }
           done
 
       - name: Upload signed APK
         uses: actions/upload-artifact@v6
         with:
-          name: DinoBlockStacker-v1.3.0
+          name: DinoBlockStacker-v1.3.0-Android
           path: out/DinoBlockStackerAndroid/*.apk
 
       - name: Cleanup signing credentials
@@ -192,7 +192,7 @@ jobs:
 
           & mt.exe -nologo -inputresource:"$exe;#1" -out:"$raw"
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path $raw)) {
-              Write-Warning "No se pudo extraer el manifiesto #1 de $exe (exit code $LASTEXITCODE)."
+              Write-Warning "Manifest #1 could not be extracted from $exe (exit code $LASTEXITCODE)."
               exit 0
           }
 
@@ -217,7 +217,7 @@ jobs:
 
           & mt.exe -nologo -manifest "$manifestToEmbed" -outputresource:"$exe;#1"
           if ($LASTEXITCODE -ne 0) {
-              throw "mt.exe falló al incrustar el manifiesto (exit code $LASTEXITCODE)."
+              throw "mt.exe failed to insert the manifest (exit code $LASTEXITCODE)."
           }
 
           $verify = Join-Path $env:TEMP "verify.manifest"
