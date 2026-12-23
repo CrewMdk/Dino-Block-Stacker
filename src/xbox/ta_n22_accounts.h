@@ -463,7 +463,7 @@ extern "C" int TA_Lobby_Active(void) {
 }
 
 extern "C" int TA_Lobby_ConfirmExit(void) {
-    return !taLobbyUiTick ? 1 : taLobbyConfirming ? 0 : accountConfirmLeave("¿SALIR DE LA APLICACION Y ABANDONAR SALA?", taLobbyUiTick) ? 1 : 0;
+    return !taLobbyUiTick ? 1 : taLobbyConfirming ? 0 : accountConfirmLeave("¿SALIR DEL JUEGO Y ABANDONAR SALA?", taLobbyUiTick) ? 1 : 0;
 }
 
 /* Independent slots keep BACK and OPEN CHAT apart even when labels change. */
