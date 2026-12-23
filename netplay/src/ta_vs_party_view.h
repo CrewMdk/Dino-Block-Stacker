@@ -46,9 +46,9 @@ static void ta_party_roster(uint32_t *out, const TaVsParty *p) {
 #include "ta_vs_font5x7.h"
 #undef font_rows
 
-static void ta_party_abbreviation(char out[4], const char *name) {
+static void ta_party_abbreviation(char out[5], const char *name) {
     unsigned i = 0;
-    for (; i < 3 && name[i]; i++) {
+    for (; i < 4 && name[i]; i++) {
         char c = name[i];
         out[i] = c >= 'a' && c <= 'z' ? (char)(c - 'a' + 'A') : c;
     }
@@ -57,7 +57,7 @@ static void ta_party_abbreviation(char out[4], const char *name) {
 
 static void ta_party_labels(uint32_t *out, const TaVsParty *p) {
     for (unsigned y = 0; y < 32; y++) {
-        for (unsigned x = 0; x < 96; x++) {
+        for (unsigned x = 0; x < 128; x++) {
             out[y * 512 + x] = 0x00192840;
         }
     }
@@ -76,28 +76,24 @@ static void ta_party_labels(uint32_t *out, const TaVsParty *p) {
                 seat == next && seat != p->self ? " RECIBE BLOQUES" : ""
             );
             unsigned n = (unsigned)strlen(label);
-            unsigned x = (96u - n * 6u) / 2u;
+            unsigned textW = n * 6u;
+            unsigned x = textW < 128 ? (128 - textW) / 2u : 0u;
             unsigned y = seat * 8u;
-            uint32_t color = seat == p->self ? 0x0096e3b2 :
-                             !(p->alive & (1u << seat)) ? 0x00708090 :
-                             seat == next ? 0x00f1cb72 : 0x00f1f3f8;
+            uint32_t color = seat == p->self ? 0x0096e3b2
+                : !(p->alive & (1u << seat)) ? 0x00708090
+                : seat == next ? 0x00f1cb72
+                : 0x00f1f3f8;
 
-            for (unsigned k = 0; k < n; k++) {
-                const uint8_t *g = ta_party_font_rows(label[k]);
-                for (unsigned yy = 0; yy < 7; yy++) {
-                    for (unsigned xx = 0; xx < 5; xx++) {
-                        if (g[yy] & (1u << (4 - xx))) {
-                            out[(y + yy) * 512 + x + k * 6 + xx] = color;
-                        }
-                    }
-                }
+            for (unsigned k = 0; k < n && x + k * 6u + 5u <= 128; k++) {
+                const uint8_t* g = ta_party_font_rows(label[k]);
+                for (unsigned yy = 0; yy < 7; yy++)
+                    for (unsigned xx = 0; xx < 5; xx++)
+                        if (g[yy] & (1u << (4 - xx)))
+                            out[(y + yy) * 512 + x + k * 6u + xx] = color;
             }
-
-            if (seat == next && seat != p->self) {
-                for (unsigned xx = 3; xx < 93; xx++) {
+            if (seat == next && seat != p->self)
+                for (unsigned xx = 3; xx < 128 - 3; xx++)
                     out[(seat * 8u + 7u) * 512 + xx] = color;
-                }
-            }
         }
     }
 }
