@@ -174,7 +174,7 @@ static void runParty(const uint8_t*rom,unsigned bytes,uint32_t joinRoom=0,int ho
   unsigned pressed=menuRead(&pad);if(pressed&0x100){int status=0;bool leave=accountConfirmLeave("¿SALIR DE ESTE GRUPO O ESPERAR EN LA FILA?",partyLobbyConfirmTick,&status);menuBegin(&pad);if(status<0){error=status;break;}if(leave)break;continue;}
   XNADDR address;memset(&address,0,sizeof address);DWORD flags=XNetGetTitleXnAddr(&address);
   if(!networkReady&&(flags&(XNET_GET_XNADDR_STATIC|XNET_GET_XNADDR_DHCP|XNET_GET_XNADDR_AUTO|XNET_GET_XNADDR_PPPOE))&&address.ina.s_addr){networkReady=true;party.lastServer=GetTickCount();}
-  if(!networkReady){if((uint32_t)(GetTickCount()-networkOpened)>30000u){error=-10060;break;}accountFrame("PARTIDA EN LINEA","OBTENIENDO DIRECCIÓN DE RED");accountFooter("B ATRAS",NULL);continue;}
+  if(!networkReady){if((uint32_t)(GetTickCount()-networkOpened)>30000u){error=-10060;break;}accountFrame("PARTIDA EN LINEA","OBTENIENDO DIRECCION DE RED");accountFooter("B ATRAS",NULL);continue;}
   if((error=partyPump())!=0){
    if(error==-10060&&!party.haveCookie&&!automaticAttempted&&(flags&XNET_GET_XNADDR_STATIC)){
     automaticAttempted=true;ta_vs_udp_close(&partyTransport);error=ta_vs_udp_open_dhcp(&partyTransport,0);if(error)break;
@@ -208,25 +208,25 @@ static void runParty(const uint8_t*rom,unsigned bytes,uint32_t joinRoom=0,int ho
   /* A queued public join/create owns the connection until it completes.
      A during the handshake must not replace it with the default AUTO row. */
   if(!party.room&&party.request){
-   accountFrame("PARTIDA EN LINEA",party.request==TA_PARTY_JOIN?"JOINING PUBLIC ROOM":"CREATING PUBLIC ROOM");
-   accountFooter("B CANCELAR",party.haveCookie?"ESPERANDO SALA":"CONNECTING TO PARTY RELAY");continue;
+   accountFrame("PARTIDA EN LINEA",party.request==TA_PARTY_JOIN?"UNIENDOSE A SALA PUBLICA":"CREANDO SALA PUBLICA");
+   accountFooter("B CANCELAR",party.haveCookie?"ESPERANDO SALA":"CONECTANDO A PARTIDA DE REVANCHA");continue;
   }
-  accountFrame("PARTIDA EN LINEA",party.room?(party.ranked?"PARTIDA CLASIFICATORIA - CUENTAS VERIFICADAS":"CASUAL - 3 CUENTAS VERIFICADAS PARA CLASIFICAR"):"3-4 CUENTAS VERIFICADAS OBTIENEN RANGOS DE GRUPO");
+  accountFrame("PARTIDA EN LINEA",party.room?(party.ranked?"PARTIDA CLASIFICATORIA - CUENTAS VERIFICADAS":"CASUAL\n3 CUENTAS VERIFICADAS PARA CLASIFICAR"):"3-4 CUENTAS VERIFICADAS OBTIENEN RANGOS DE GRUPO");
   if(!party.room){unsigned total=party.roomCount+3;choice=menuMove(choice,total,pressed);
    if(pressed&1){if(choice==0||choice==1)ta_vs_party_host(&party,sharedSpeed,choice);else if(choice==total-1)break;else ta_vs_party_join(&party,party.rooms[choice-2].id);}
    unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<total;row++){unsigned i=first+row;char label[64];
     if(i<2)strcpy(label,i?"ANFITRION OBJETIVO MANUAL":"ANFITRION OBJETIVO AUTOMÁTICO");else if(i==total-1)strcpy(label,"BACK");else{TaPartyRoom*r=party.rooms+i-2;snprintf(label,sizeof label,"%06lu %s %u/4 %s",(unsigned long)r->id,r->name,(unsigned)r->count,r->mode?"OBJETIVO MANUAL":"OBJETIVO AUTOMÁTICO");}menuRow(160+row*36,label,choice==i,2);}
-   accountFooter("D-PAD MOVER  A SELECCIONAR  B ATRAS",party.haveCookie?"RELAY CONNECTED":"CONNECTING TO PARTY RELAY");
+   accountFooter("D-PAD NAVEGAR  A SELECCIONAR  B ATRAS",party.haveCookie?"RELAY CONNECTED":"CONNECTING TO PARTY RELAY");
   }else{
    partySpeedInput(pressed);if(ta_lobby_ready_pressed(pressed)){party.flags^=1u;party.requestSent=0;}
    if(ta_lobby_party_can_start(party.phase,party.self,party.host,party.members,party.present,party.ready,party.flags,party.start,party.speedRequest)){party.start=1;party.requestSent=0;}
    char text[64];snprintf(text,sizeof text,"SALA %06lu  %s  VELOCIDAD %u",(unsigned long)party.room,party.mode?"OBJETIVO MANUAL":"OBJETIVO AUTOMATICO",(unsigned)party.speed);ta_vs_lan_text_box(screen,96,158,320,14,text,uiGold,2);partyTouchSpeed();
-   for(unsigned s=0;s<4;s++){snprintf(text,sizeof text,"%u %-8s %s%s",s+1,party.members&(1u<<s)?party.names[s]:"LIBRE",party.ready&(1u<<s)?"LISTO":"ESPERANDO",s==party.host?" ANFITRION":"");ta_menu_text(screen,58,185+s*40,text,s==party.self?uiGold:uiText,2);}
-   if(party.mode){ta_menu_text(screen,44,345,"HIGHLIGHT WHO RECEIVES YOUR JUNK",uiGold,2);char hint[80];snprintf(hint,sizeof hint,"RIGHT STICK OR %s",controlPhysical(TA_Controls_Get(0,7)));ta_menu_text(screen,44,366,hint,uiMuted,2);}
+   for(unsigned s=0;s<4;s++){snprintf(text,sizeof text,"%u %-8s %s%s",s+1,party.members&(1u<<s)?party.names[s]:"LIBRE",party.ready&(1u<<s)?"LISTO":"ESPERANDO",s==party.host?" - ANFITRION":"");ta_menu_text(screen,58,185+s*40,text,s==party.self?uiGold:uiText,2);}
+   if(party.mode){ta_menu_text(screen,44,345,"ELIJE QUIEN RECIBE TUS BLOQUES",uiGold,2);char hint[80];snprintf(hint,sizeof hint,"CAMBIA CON LOS BOTONES R3 O %s",controlPhysical(TA_Controls_Get(0,7)));ta_menu_text(screen,44,366,hint,uiMuted,2);}
    for(unsigned seat=0;seat<4;seat++)if(party.speedRequests[seat]){snprintf(text,sizeof text,"VELOCIDAD %u?",party.speedRequests[seat]);ta_menu_text(screen,350,202+seat*40,text,uiGold,2);}
    accountReadyFooter((party.flags&1u)?"LISTO":"ESPERANDO",party.self==party.host?"L/R CAMBIAR VELOCIDAD":"IZQ./DER. SOLICITAR VELOCIDAD",true);
   }
  }
  partyClose();leavePublic();ta_vs_udp_close(&transport);
- if(error){menuBegin(&pad);for(;;){unsigned pressed=menuRead(&pad);if(pressed&(1u|0x100u))break;char detail[64];snprintf(detail,sizeof detail,"PARTY ERROR %d",error);caption(error==-304?"UPDATE PARTY RELAY TO V1.0.8":error==-10060?"PARTY RELAY UNAVAILABLE":error==-302?"ROOM FULL OR CLOSED":error==-303?"GAME VERSION DOES NOT MATCH":error==-305?"ACCOUNT ALREADY IN A PARTY":error==-306?"PLEASE SIGN IN AGAIN":"PARTY STOPPED",detail);}}
+ if(error){menuBegin(&pad);for(;;){unsigned pressed=menuRead(&pad);if(pressed&(1u|0x100u))break;char detail[64];snprintf(detail,sizeof detail,"ERROR DE PARTIDA %d",error);caption(error==-304?"UPDATE PARTY RELAY TO V1.0.8":error==-10060?"PARTIDA EN GRUPO NO DISPONIBLE":error==-302?"SALA LLENA O CERRADA":error==-303?"LAS VERSIONES DEL JUEGO NO COINCIDEN":error==-305?"LA CUENTA YA ESTA EN UN GRUPO":error==-306?"POR FAVOR, INICIA SESION DE NUEVO":"PARTIDA INTERRUMPIDA",detail);}}
 }

@@ -544,7 +544,7 @@ static void showRoundResult(bool lost, bool inputReady, const char*winnerName) {
         menuRow(324, "CAMBIAR DE PERSONAJE O VELOCIDAD", resultChoice==1);
         menuRow(362, "SALIR DE LA SALA", resultChoice==2);
     }
-    accountFooter(inputReady?(replay?"INICIANDO AUTOMATICAMENTE  B DEJAR":roundState.peerLeft?"A REABRIR SALA  B DEJAR":"D-PAD MOVER  A SELECCIONAR  B DEJAR"):"RESULTADOS - ENTRADA BLOQUEADA TEMPORALMENTE", replay?"MISMAS CONFIGURACIONES - GANADOR REQUERIDO":roundState.localVote?"REVANCHA SOLICITADA - ESPERANDO":roundState.peerVote?"EL OPONENTE QUIERE OTRA RONDA":"ELIGE TU PROXIMO ENCUENTRO");
+    accountFooter(inputReady?(replay?"INICIANDO AUTOMATICAMENTE  B DEJAR":roundState.peerLeft?"A REABRIR SALA  B DEJAR":"D-PAD NAVEGAR  A SELECCIONAR  B DEJAR"):"RESULTADOS - ENTRADA BLOQUEADA TEMPORALMENTE", replay?"MISMAS CONFIGURACIONES - GANADOR REQUERIDO":roundState.localVote?"REVANCHA SOLICITADA - ESPERANDO":roundState.peerVote?"EL OPONENTE QUIERE OTRA RONDA":"ELIGE TU PROXIMO ENCUENTRO");
     menuTouchEnabled=true;
 }
 static void drainRoundControls(void) {
@@ -953,15 +953,15 @@ extern "C" void TA_LanGame_Run(const uint8_t*rom, unsigned bytes) {
             if (state==TA_LAN_SELECT) {
                 accountFrame("VERSUS", "ELIGE UNA FORMA DE JUGAR");
                 static const char*const names[]= {
-                    "UNIRSE A SALA EN LAN", "CREAR SALA EN LAN", "JUEGO EN LINEA", "OPCIONES", "JUEGO SIN CONEXION"
+                    "UNIRSE A SALA LOCAL", "CREAR SALA LOCAL", "JUEGO EN LINEA", "OPCIONES", "JUEGO SIN CONEXION"
                 };
                 for (unsigned i=0; i<5; i++)menuRow(160+i*43, names[i], mainChoice==i);
-                accountFooter("D-PAD MOVER  A SELECCIONAR", NULL);
+                accountFooter("D-PAD NAVEGAR  A SELECCIONAR", NULL);
             } else {
                 static const char*const names[]= {
-                    "ELIGE UNA CONEXION", "OBTENIENDO DIRECCION DE RED", "ESPERANDO A UN JUGADOR", "BUSCANDO UNA PARTIDA EN LAN", "COMPROBANDO CONEXION", "CONECTADO", "CONEXION PERDIDA", "ERROR DE RED"
+                    "ELIGE UNA CONEXION", "OBTENIENDO DIRECCION DE RED", "ESPERANDO A UN JUGADOR", "BUSCANDO UNA PARTIDA LOCAL", "COMPROBANDO CONEXION", "CONECTADO", "CONEXION PERDIDA", "ERROR DE RED"
                 };
-                accountFrame(publicMode?"SALA PUBLICA":"CONEXION LAN", publicMode&&accountAuthenticated?ownProfile.name:"RED LOCAL VERSUS");
+                accountFrame(publicMode?"SALA PUBLICA":"CONEXION LOCAL", publicMode&&accountAuthenticated?ownProfile.name:"RED LOCAL VERSUS");
                 ta_menu_text(screen, 44, 171, names[state<=TA_LAN_ERROR?state:TA_LAN_ERROR], state==TA_LAN_ERROR?0x00f18791:uiText, 3);
                 char text[80];
                 const uint8_t*ip=(const uint8_t*)&localIp;
@@ -972,7 +972,7 @@ extern "C" void TA_LanGame_Run(const uint8_t*rom, unsigned bytes) {
                     ta_menu_text(screen, 44, 266, text, uiGold, 4);
                     ta_menu_text(screen, 44, 316, lobbyStartQueued?"LISTO - ESPERANDO A UN OPONENTE":"ESPERANDO A QUE SE UNA UN OPONENTE", uiMuted, 2);
                 } else if (error) {
-                    snprintf(text, sizeof text, publicMode&&!publicRoom.havePeer&&error==-10060?"TIEMPO DE ESPERA DEL SERVIDOR DE SALA %d":"ERROR DE CONEXION %d", error);
+                    snprintf(text, sizeof text, publicMode&&!publicRoom.havePeer&&error==-10060?"SE AGOTO EL TIEMPO DE ESPERA CON LA SALA %d":"ERROR DE CONEXION %d", error);
                     ta_menu_text(screen, 44, 279, text, 0x00f18791, 2);
                 } else ta_menu_text(screen, 44, 279, lobby.role?"BUSCANDO UN ANFITRION":"ESPERANDO A UN OPONENTE", uiGold, 2);
                 if (state==TA_LAN_ERROR)accountFooter("B ATRAS", NULL);

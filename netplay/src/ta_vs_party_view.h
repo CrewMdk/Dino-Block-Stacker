@@ -23,7 +23,7 @@ static void ta_party_labels(uint32_t*out,const TaVsParty*p){
  for(unsigned y=0;y<32;y++)for(unsigned x=0;x<96;x++)out[y*512+x]=0x00192840;
  unsigned next=ta_vs_party_next_target(p);
  for(unsigned seat=0;seat<4;seat++)if(p->members&(1u<<seat)){
-  char label[16],abbr[4];ta_party_abbreviation(abbr,p->names[seat]);snprintf(label,sizeof label,"%s%s",abbr,seat==next&&seat!=p->self?" RECIBE POPO":"");
+  char label[16],abbr[4];ta_party_abbreviation(abbr,p->names[seat]);snprintf(label,sizeof label,"%s%s",abbr,seat==next&&seat!=p->self?" RECIBE BLOQUES":"");
   unsigned n=(unsigned)strlen(label),x=(96u-n*6u)/2u,y=seat*8u;
   uint32_t color=seat==p->self?0x0096e3b2:!(p->alive&(1u<<seat))?0x00708090:seat==next?0x00f1cb72:0x00f1f3f8;
   for(unsigned k=0;k<n;k++){const uint8_t*g=ta_party_font_rows(label[k]);for(unsigned yy=0;yy<7;yy++)for(unsigned xx=0;xx<5;xx++)if(g[yy]&(1u<<(4-xx)))out[(y+yy)*512+x+k*6+xx]=color;}

@@ -451,10 +451,10 @@ static bool accountConfirmLeave(const char *detail, int (*tick)(void) = NULL, in
         choice = menuMove(choice, 2, pressed);
         if (pressed & 1u) return choice == 1;
 
-        accountFrame("¿SALIR DEL LOBBY?", detail ? detail : "CONFIRM BEFORE DISCONNECTING");
+        accountFrame("¿SALIR DEL LOBBY?", detail ? detail : "CONFIRMAR ANTES DE DESCONECTAR");
         menuRow(212, "QUEDARSE EN EL LOBBY", choice == 0, 3);
         menuRow(276, "SALIR DEL LOBBY", choice == 1, 3);
-        accountFooter("A SELECCIONAR     B QUEDARSE", "LA SALA PERMANECE CONECTADA HASTA QUE SE CONFIRME");
+        accountFooter("A SELECCIONAR     B QUEDARSE", "SIGUES DENTRO DE LA SALA HASTA QUE SE CONFIRME");
     }
 }
 
@@ -541,7 +541,7 @@ static bool accountKeyboard(
             char ch[2] = {k < 38 ? keys[k] : ' ', 0};
             ta_vs_lan_text_box(screen, x, y, 44, 14, k == 38 ? "DEL" : k == 39 ? "DONE" : ch, k == key ? uiGold : uiText, 2);
         }
-        accountFooter("D-PAD MOVER  A SELECCIONAR  B CANCELAR", "DEL: BORRAR   DONE: CONTINUAR");
+        accountFooter("D-PAD NAVEGAR  A SELECCIONAR  B CANCELAR", "DEL: BORRAR   DONE: CONTINUAR");
     }
 }
 
@@ -583,7 +583,7 @@ static bool accountAuthenticate(unsigned command, const char *name, const void *
     accountAuthenticated = true;
 
     TA_Log("[TA N22 ACCOUNT] signed_in=1 profile=%s saved_profiles=%u\n", ownProfile.name, profileCount);
-    strcpy(accountNotice, "SESION INICIADA - LISTO PARA JUGAR");
+    strcpy(accountNotice, "SESION INICIADA");
     accountProfiles(true);
     return true;
 }
@@ -620,7 +620,7 @@ static void accountRemoveMenu(void) {
             unsigned i = first + row;
             menuRow(160 + row * 36, i < profileCount ? savedProfiles[i].name : "ATRAS", i == selected);
         }
-        accountFooter("D-PAD MOVER  A ELIMINAR  B ATRAS", NULL);
+        accountFooter("D-PAD NAVEGAR  A ELIMINAR  B ATRAS", NULL);
     }
 }
 
@@ -697,7 +697,7 @@ static void accountProfileMenu(void) {
             }
             menuRow(160 + row * 36, text, i == selected);
         }
-        accountFooter("D-PAD MOVER  A SELECCIONAR  B ATRAS", "LOS PERFILES GUARDADOS INICIAN SESION AUTOMATICAMENTE");
+        accountFooter("D-PAD NAVEGAR  A SELECCIONAR  B ATRAS", "LOS PERFILES GUARDADOS INICIAN SESION AUTOMATICAMENTE");
     }
 }
 
@@ -926,7 +926,7 @@ static void accountLadderView(void) {
 
         accountLadderTick();
         accountFrame(
-            partyLadder ? "FIESTA TABLA DE CLASIFICACIÓN" : "1V1 TABLA DE CLASIFICACIÓN",
+            partyLadder ? "FIESTA TABLA DE CLASIFICACION" : "1V1 TABLA DE CLASIFICACION",
             partyLadder ? "3-4 PLAYERS - RANGOS" : "RANKED 1V1 - RANGOS"
         );
         accountDrawLadder();
@@ -1238,9 +1238,9 @@ static int accountHostPublicMenu(void) {
             menuBegin(&pad);
         }
 
-        accountFrame("CREAR SALA PUBLICA", "ELIGE EL TIPO DE ENCUENTRO");
+        accountFrame("CREAR SALA PUBLICA", "ELIGE EL MODO DE JUEGO");
         for (unsigned i = 0; i < 4; i++) menuRow(160 + i * 54, items[i], i == choice, 2);
-        accountFooter("D-PAD MOVER  A CREAR  B ATRAS", "LOS RANGOS DE GRUPO REQUIEREN 3 CUENTAS VERIFICADAS.");
+        accountFooter("D-PAD NAVEGAR  A SELECCIONAR  B ATRAS", "LOS RANGOS DE GRUPO REQUIEREN 3 CUENTAS VERIFICADAS.");
     }
 }
 
@@ -1275,7 +1275,7 @@ static int accountPublicRoomsMenu(void) {
 
         accountFrame("SALAS PUBLICAS", publicRoom.mode == TA_PUB_HOST ? "CREANDO SALA" : "EXPLORA O CREA UNA SALA");
         for (unsigned i = 0; i < 3; i++) menuRow(172 + i * 62, items[i], i == choice);
-        accountFooter("D-PAD MOVER  A SELECCIONAR  B ATRAS", NULL);
+        accountFooter("D-PAD NAVEGAR  A SELECCIONAR  B ATRAS", NULL);
     }
 }
 
@@ -1394,7 +1394,7 @@ static int accountBrowser(uint32_t *localIp, uint16_t previous, const uint8_t *r
         for (unsigned r = 0; r < 6 && first + r < 7; r++) {
             menuRow(160 + r * 36, items[first + r], choice == first + r, 2);
         }
-        accountFooter("D-PAD MOVER  A SELECCIONAR  B ATRAS", NULL);
+        accountFooter("D-PAD NAVEGAR  A SELECCIONAR  B ATRAS", NULL);
     }
 }
 
@@ -1422,7 +1422,7 @@ static bool accountCharacterMenu(unsigned *value) {
             ta_menu_text(screen, 46, y, ta_vs_character_name(i), i == choice ? uiGold : uiText, 2);
         }
         ta_vs_preview_draw(&previewAtlas, choice, screen, 374, 211);
-        accountFooter("D-PAD MOVER  A ELEGIR  B CANCELAR", NULL);
+        accountFooter("D-PAD NAVEGAR  A ELEGIR  B CANCELAR", NULL);
     }
 }
 
@@ -1452,7 +1452,7 @@ static bool accountSpeedMenu(unsigned *value) {
             if (i == choice) accountSelected(y - 6, 26);
             ta_menu_text(screen, 58, y, text, i == choice ? uiGold : uiText, 2);
         }
-        accountFooter("D-PAD MOVER  A ELEGIR  B CANCELAR", NULL);
+        accountFooter("D-PAD NAVEGAR  A ELEGIR  B CANCELAR", NULL);
     }
 }
 
@@ -1651,13 +1651,13 @@ static void accountControlsMenu(void) {
             char label[80];
             if (i == 0) snprintf(label, sizeof label, "EDITAR JUGADOR %u", player + 1);
             else if (i <= 8) snprintf(label, sizeof label, "%-10s %s", actions[i - 1], controlPhysical(TA_Controls_Get(player, i - 1)));
-            else strcpy(label, i == 9 ? "RESTABLECER VALORES PREDETERMINADOS" : "ATRAS");
+            else strcpy(label, i == 9 ? "RESTABLECER CONTROLES" : "ATRAS");
             menuRow(160 + row * 36, label, i == choice, 2);
         }
 
         accountFooter(
-            binding >= 0 ? "B CANCELAR VINCULACION" : "A VINCULAR  B ATRAS",
-            binding >= 0 ? "EL BOTON ATRAS CANCELA LA VINCULACION"
+            binding >= 0 ? "B CANCELAR" : "A SELECCIONAR  B ATRAS",
+            binding >= 0 ? "EL BOTON B / ATRAS CANCELA LA VINCULACION"
                          : saved ? "GUARDADO EN ESTE DISPOSITIVO"
                                  : "ERROR AL GUARDAR: ACTIVO EN ESTA SESION"
         );

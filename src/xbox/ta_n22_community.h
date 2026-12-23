@@ -228,7 +228,7 @@ static const TaCommunityZoneChoice communityQuickZones[] = {
 static const char *communityLocationName(const char *z) {
     static char label[49];
     if (ta_community_manual_zone(z)) {
-        snprintf(label, sizeof label, "MANUAL TIME UTC%s", z + 7);
+        snprintf(label, sizeof label, "TIEMPO MANUAL UTC%s", z + 7);
         return label;
     }
     for (unsigned i = 0; i < sizeof(communityQuickZones) / sizeof(communityQuickZones[0]); i++) {
@@ -354,7 +354,7 @@ static bool communityEnsure(void) {
 
 static bool communityDays(unsigned *mask) {
     static const char *days[] = {
-            "LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO", "GUARDAR",
+            "LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO", "DOMINGO", "GUARDAR",
     };
     unsigned selected = 0, value = *mask;
     TaMenuPad pad;
@@ -370,7 +370,7 @@ static bool communityDays(unsigned *mask) {
             }
             value ^= 1u << selected;
         }
-        accountFrame("DÍAS DE LA SEMANA", "SELECCIONAR DÍAS");
+        accountFrame("DIAS DE LA SEMANA", "SELECCIONAR DIAS");
         unsigned first = selected > 5 ? selected - 5 : 0;
         for (unsigned r = 0; r < 6 && first + r < 8; r++) {
             unsigned i = first + r;
@@ -405,19 +405,19 @@ static bool communityTime(const char *title, unsigned *out) {
                 return true;
             }
         }
-        accountFrame(title, communityTwelve ? "12-HOUR TIME - SELECT AM OR PM" : "24-HOUR TIME");
+        accountFrame(title, communityTwelve ? "FORMATO DE 12 HORAS - SELECCIONA AM O PM" : "FORMATO DE 24 HORAS");
         char s[32];
         unsigned h = val / 60;
-        snprintf(s, sizeof s, "HOUR     %02u", communityTwelve ? (h % 12 ? h % 12 : 12) : h);
+        snprintf(s, sizeof s, "HORA     %02u", communityTwelve ? (h % 12 ? h % 12 : 12) : h);
         menuRow(174, s, selected == 0, 2);
-        snprintf(s, sizeof s, "MINUTE   %02u", val % 60);
+        snprintf(s, sizeof s, "MINUTO   %02u", val % 60);
         menuRow(224, s, selected == 1, 2);
         if (communityTwelve) {
             snprintf(s, sizeof s, "AM / PM  %s", h < 12 ? "AM" : "PM");
             menuRow(274, s, selected == 2, 2);
         }
-        menuRow(communityTwelve ? 324 : 274, "DONE", selected == count - 1, 2);
-        accountFooter("LEFT / RIGHT CHANGE  A SELECCIONAR", "B CANCELARAR");
+        menuRow(communityTwelve ? 324 : 274, "GUARDAR", selected == count - 1, 2);
+        accountFooter("IZQ./DER. CAMBIAR  A SELECCIONAR", "B CANCELAR");
     }
 }
 
@@ -473,7 +473,7 @@ static bool communityDate(char out[17], const char *title, bool manual) {
             else strcpy(s, "GUARDAR");
             menuRow(160 + r * 31, s, r == selected, 2);
         }
-        accountFooter("IZQ. / DER. CAMBIAR  A SELECCIONAR",
+        accountFooter("IZQ./DER. CAMBIAR  A SELECCIONAR",
                                     manual ? "LA HORA MANUAL NO SE ACTUALIZA AL HORARIO DE VERANO"
                                                   : "B CANCELAR - NO SE USO RELOJ DEL DISPOSITIVO");
     }
@@ -603,8 +603,8 @@ static void communityAvailability(void) {
         selected = menuMove(selected, 5, p);
         if (p & 1) {
             if (selected == 0) communityDays(&draft.days);
-            else if (selected == 1) communityTime("USUALLY ONLINE FROM", &draft.start);
-            else if (selected == 2) communityTime("USUALLY ONLINE UNTIL", &draft.finish);
+            else if (selected == 1) communityTime("USUALMENTE EN LÍNEA DESDE", &draft.start);
+            else if (selected == 2) communityTime("USUALMENTE EN LÍNEA HASTA", &draft.finish);
             else if (selected == 3) {
                 if (communitySaveProfile(&draft)) return;
             } else {
@@ -612,23 +612,23 @@ static void communityAvailability(void) {
             }
             menuBegin(&pad);
         }
-        accountFrame("USUAL ONLINE TIMES", communityLocationName(draft.zone));
+        accountFrame("HORARIOS USUALES EN LÍNEA", communityLocationName(draft.zone));
         char s[80];
-        snprintf(s, sizeof s, "DAYS  %s%s%s%s%s%s%s",
-                          draft.days & 1 ? "MO " : "", draft.days & 2 ? "TU " : "", draft.days & 4 ? "WE " : "",
-                          draft.days & 8 ? "TH " : "", draft.days & 16 ? "FR " : "", draft.days & 32 ? "SA " : "",
-                          draft.days & 64 ? "SU " : "");
+        snprintf(s, sizeof s, "DÍAS  %s%s%s%s%s%s%s",
+                          draft.days & 1 ? "Lun " : "", draft.days & 2 ? "Mar " : "", draft.days & 4 ? "Mie " : "",
+                          draft.days & 8 ? "Jue " : "", draft.days & 16 ? "Vie " : "", draft.days & 32 ? "Sab " : "",
+                          draft.days & 64 ? "Dom " : "");
         menuRow(160, s, selected == 0, 2);
         char clock[16];
         ta_community_format_clock(clock, sizeof clock, draft.start, communityTwelve);
-        snprintf(s, sizeof s, "FROM  %s", clock);
+        snprintf(s, sizeof s, "DE  %s", clock);
         menuRow(203, s, selected == 1, 2);
         ta_community_format_clock(clock, sizeof clock, draft.finish, communityTwelve);
-        snprintf(s, sizeof s, "UNTIL %s", clock);
+        snprintf(s, sizeof s, "HASTA %s", clock);
         menuRow(246, s, selected == 2, 2);
-        menuRow(289, "SAVE AVAILABILITY", selected == 3, 2);
-        menuRow(332, "CANCEL", selected == 4, 2);
-        accountFooter("A CHANGE / SAVE  B CANCELAR", "UNTIL EARLIER THAN FROM = NEXT DAY");
+        menuRow(289, "GUARDAR DISPONIBILIDAD", selected == 3, 2);
+        menuRow(332, "CANCELAR", selected == 4, 2);
+        accountFooter("A SELECCIONAR  B CANCELAR", "HASTA ANTES DEL DIA SIGUIENTE");
     }
 }
 
@@ -667,7 +667,7 @@ static void communityMyProfileMenu(void) {
                 "VER MI PERFIL PUBLICO",
                 "CONFIGURACION DEL TIEMPO",
                 "DIAS / HORARIOS HABITUALES EN LINEA",
-                "DISCORD USUARIO",
+                "USUARIO DE DISCORD",
                 "ELIMINAR USUARIO DE DISCORD",
                 "CAMBIAR / GESTIONAR PERFILES",
                 "ATRAS",
