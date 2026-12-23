@@ -65,35 +65,51 @@ static void ta_party_labels(uint32_t *out, const TaVsParty *p) {
     unsigned next = ta_vs_party_next_target(p);
     for (unsigned seat = 0; seat < 4; seat++) {
         if (p->members & (1u << seat)) {
-            char label[16];
-            char abbr[4];
-            ta_party_abbreviation(abbr, p->names[seat]);
-            snprintf(
-                label,
-                sizeof label,
-                "%s%s",
-                abbr,
-                seat == next && seat != p->self ? " RECIBE BLOQUES" : ""
-            );
-            unsigned n = (unsigned)strlen(label);
-            unsigned textW = n * 6u;
-            unsigned x = textW < 128 ? (128 - textW) / 2u : 0u;
+            char label[32];
             unsigned y = seat * 8u;
             uint32_t color = seat == p->self ? 0x0096e3b2
                 : !(p->alive & (1u << seat)) ? 0x00708090
                 : seat == next ? 0x00f1cb72
                 : 0x00f1f3f8;
 
-            for (unsigned k = 0; k < n && x + k * 6u + 5u <= 128; k++) {
-                const uint8_t* g = ta_party_font_rows(label[k]);
-                for (unsigned yy = 0; yy < 7; yy++)
-                    for (unsigned xx = 0; xx < 5; xx++)
-                        if (g[yy] & (1u << (4 - xx)))
-                            out[(y + yy) * 512 + x + k * 6u + xx] = color;
+            if (seat == p->self) {
+                unsigned i = 0;
+                for (; i < sizeof(label) - 1 && p->names[seat][i]; i++) {
+                    char c = p->names[seat][i];
+                    label[i] = (c >= 'a' && c <= 'z') ? (char)(c - 'a' + 'A') : c;
+                }
+                label[i] = 0;
+            } else {
+                char abbr[5];
+                ta_party_abbreviation(abbr, p->names[seat]);
+                snprintf(
+                    label,
+                    sizeof label,
+                    "%s%s",
+                    abbr,
+                    seat == next ? " RECIBE BLOQUES" : ""
+                );
             }
-            if (seat == next && seat != p->self)
-                for (unsigned xx = 3; xx < 128 - 3; xx++)
+
+            unsigned n = (unsigned)strlen(label);
+            unsigned textW = n * 6u;
+            unsigned x = textW < 128 ? (128 - textW) / 2u : 0u;
+
+            for (unsigned k = 0; k < n && x + k * 6u + 5u <= 128; k++) {
+                const uint8_t *g = ta_party_font_rows(label[k]);
+                for (unsigned yy = 0; yy < 7; yy++) {
+                    for (unsigned xx = 0; xx < 5; xx++) {
+                        if (g[yy] & (1u << (4 - xx))) {
+                            out[(y + yy) * 512 + x + k * 6u + xx] = color;
+                        }
+                    }
+                }
+            }
+            if (seat != p->self && seat == next) {
+                for (unsigned xx = 3; xx < 128 - 3; xx++) {
                     out[(seat * 8u + 7u) * 512 + xx] = color;
+                }
+            }
         }
     }
 }
