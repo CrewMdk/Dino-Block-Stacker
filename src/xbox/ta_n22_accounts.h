@@ -1535,7 +1535,7 @@ static void accountDrainReport(void) {
 }
 
 static void accountRenderOptions(bool ready) {
-    accountFrame(publicMode ? "EN LINEA VERSUS" : "LAN VERSUS", "SELECCIONA PERSONAJE Y LA VELOCIDAD");
+    accountFrame(publicMode ? "VERSUS EN LINEA" : "VERSUS LOCAL", "SELECCIONA PERSONAJE Y LA VELOCIDAD");
     char text[32];
 
     menuTouchChoice(36, 154, 440, 88, 0, optionChoice == 0);
