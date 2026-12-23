@@ -9,7 +9,7 @@ jobs:
   build-android:
     name: Build Android Release APK
     runs-on: ubuntu-26.04
-    if: false
+    if: true
 
     steps:
       - name: Checkout repository
