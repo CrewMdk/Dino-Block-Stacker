@@ -694,7 +694,7 @@ static void runParty(const uint8_t* rom, unsigned bytes, uint32_t joinRoom = 0, 
                 if (i < 2) {
                     strcpy(label, i ? "ANFITRION OBJETIVO MANUAL" : "ANFITRION OBJETIVO AUTOMATICO");
                 } else if (i == total - 1) {
-                    strcpy(label, "BACK");
+                    strcpy(label, "ATRAS");
                 } else {
                     TaPartyRoom* r = party.rooms + i - 2;
                     snprintf(
@@ -775,7 +775,7 @@ static void runParty(const uint8_t* rom, unsigned bytes, uint32_t joinRoom = 0, 
             snprintf(detail, sizeof detail, "ERROR DE PARTIDA %d", error);
             caption(
                 error == -304
-                    ? "UPDATE PARTY RELAY TO V1.0.8"
+                    ? "ACTUALIZA PARTY RELAY A V1.0.8"
                     : error == -10060
                         ? "PARTIDA EN GRUPO NO DISPONIBLE"
                         : error == -302
