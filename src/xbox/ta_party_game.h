@@ -242,7 +242,7 @@ static void partyResults(bool win, bool armed, const char* winnerName) {
                 : party.ready & (1u << seat)
                     ? "QUIERE REVANCHA"
                     : "DECIDIENDO";
-            snprintf(text, sizeof text, "%-8s %s%s", party.names[seat], status, seat == party.host ? " ANFITRION" : "");
+            snprintf(text, sizeof text, "%-8s %s%s", party.names[seat], status, seat == party.host ? " - ANFITRION" : "");
             ta_menu_text(screen, 58, 224 + seat * 34, text, seat == party.self ? uiGold : uiText, 2);
             if (party.speedRequests[seat]) {
                 snprintf(text, sizeof text, "PEDIR VELOCIDAD %u", party.speedRequests[seat]);
