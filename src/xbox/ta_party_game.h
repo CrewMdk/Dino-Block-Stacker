@@ -276,4 +276,519 @@ static int partyPlay(void) {
     uint32_t endedAt = 0;
     char winnerName[17] = {0};
     bool resultWin = false;
-    const unsigned captureInterval = ta_party_capture_interval(ta_vs_party_count(party.members
+    const unsigned captureInterval = ta_party_capture_interval(ta_vs_party_count(party.members));
+#if !defined(TA_NO_LOG) || !TA_NO_LOG
+    uint32_t logAt = GetTickCount();
+    unsigned logFrames = 0, gpuFrames = 0, rgbFrames = 0, captures = 0;
+    unsigned long captureCoreMs = 0, gpuCoreMs = 0;
+    memset(coarse, 0, sizeof coarse);
+    unsigned long unusedStats[4];
+    TA_Video_PartyStats(unusedStats);
+#endif
+    memset(&pictureTx, 0, sizeof pictureTx);
+    pictureTx.fieldOnly = 0;
+    for (;;) {
+        uint16_t pads[2];
+        TA_Input_Poll(pads);
+        int x, y;
+        TA_Input_RightStick(&x, &y);
+        ta_vs_party_focus(&party, x, y);
+        uint16_t pressed = pads[0] & ~previous;
+        previous = pads[0];
+        if (ended) {
+            int ignored = 0;
+            pressed |= (uint16_t)TA_Menu_Read(&ignored);
+        }
+        uint16_t mapped = TA_Input_GameButtons(pads[0], 0), gamePressed = mapped & ~previousGame;
+        previousGame = mapped;
+        if (party.mode && (gamePressed & 0x1000)) {
+            ta_vs_party_focus(&party, 0, 0);
+            ta_vs_party_focus(&party, 20000, 0);
+        }
+        if (++tick == 0)
+            ++tick;
+        int error = partyPump();
+        if (error)
+            return error;
+        if ((pads[0] & 12) == 12 && !lost) {
+            lost = true;
+            party.flags |= 4;
+            party.requestSent = 0;
+            ta_vs_local_bind(NULL);
+            game.active = 0;
+        }
+        if (party.phase == 3 && !ended) {
+            unsigned winner = ta_result_winner_slot(party.alive);
+            if (winner < 4u)
+                snprintf(winnerName, sizeof winnerName, "%.16s", party.names[winner][0] ? party.names[winner] : "PLAYER");
+            partyReplayPending = winner >= 4u;
+            resultWin = winner == party.self;
+            ended = true;
+            endedAt = GetTickCount();
+            inputArmed = false;
+            TA_Video_SetPartyVisual(NULL);
+            ta_vs_local_bind(NULL);
+            game.active = 0;
+        }
+        if (ended) {
+            TaMenuMusicScope musicScope(TA_MUSIC_RESULTS);
+            TaLobbyUiScope lobbyScope(partyResultsConfirmTick);
+            if (party.phase == 0 || (party.phase == 1 && party.returning == 0))
+                return 1;
+            if (!inputArmed && (uint32_t)(GetTickCount() - endedAt) >= 1000u && !(pads[0] & (1u | 0x100u)))
+                inputArmed = true;
+            if (inputArmed && (pressed & 0x100u)) {
+                int status = 0;
+                bool leave = accountConfirmLeave("¿ABANDONAR EL GRUPO EN LUGAR DE JUGAR OTRA PARTIDA?", partyResultsConfirmTick, &status);
+                if (status < 0)
+                    return status;
+                if (leave)
+                    return 0;
+                TA_Input_Poll(pads);
+                previous = pads[0];
+                continue;
+            }
+            if ((inputArmed && ((pressed & 1u) || partyReplayPending)) ||
+                (ta_vs_party_count(party.present) == 1 && (party.present & (1u << party.self)) &&
+                 (uint32_t)(GetTickCount() - endedAt) >= 1500u)) {
+                ta_vs_party_return(&party);
+            }
+            if (inputArmed)
+                partySpeedInput(pressed);
+            partyResults(resultWin, inputArmed, winnerName[0] ? winnerName : NULL);
+            memset(audio, 0, sizeof audio);
+            TA_Audio_Submit(audio);
+            continue;
+        }
+        if (!lost) {
+            uint16_t buttons = mapped & ~(8u | 0x1000u);
+            for (unsigned b = 0; b < 12; b++) {
+                snes_setButtonState(s, 1, b, (buttons >> b) & 1);
+                snes_setButtonState(s, 2, b, false);
+            }
+            bool captureFrame = (frame++ % captureInterval) == 0;
+            if (!captureFrame)
+                TA_Video_BeginR126(s->ppu);
+            N7_TICK(partyCore);
+            snes_runFrame(s);
+            N7_ADD(partyCore, 1);
+#if !defined(TA_NO_LOG) || !TA_NO_LOG
+            if (captureFrame) {
+                captureCoreMs += GetTickCount() - partyCore;
+                captures++;
+            } else {
+                gpuCoreMs += GetTickCount() - partyCore;
+            }
+#endif
+            if (game.error)
+                return game.error;
+            if (game.ticks && word(s->ram, 0x2a0) == 5) {
+                lost = true;
+                party.flags |= 4;
+                party.requestSent = 0;
+                ta_vs_local_bind(NULL);
+                game.active = 0;
+            }
+            N7_TICK(partyCapture);
+            if (captureFrame) {
+                if (!ppu_taCopyActive224(s->ppu, (uint8_t*)capture, sizeof capture))
+                    return TA_VS_CONFLICT;
+                TA_Video_SetPartyBackdrop(capture);
+                if (ta_vs_picture_prepare(&pictureTx, capture, 512, ++revision))
+                    return TA_VS_BAD_PACKET;
+            }
+            uint8_t payload[TA_VS_SNAPSHOT_BYTES];
+            size_t n = ta_vs_picture_next(&pictureTx, tick, payload, sizeof payload);
+            if (n) {
+                for (unsigned peer = 0; peer < 4; peer++) {
+                    if (peer != party.self && (party.members & party.present & (1u << peer))) {
+                        int r = ta_vs_set_snapshot(party.peer + peer, payload, n);
+                        if (r)
+                            return r;
+                    }
+                }
+            }
+            N7_ADD(partyCapture, 2);
+            N7_TICK(partyVideo);
+            if (!partyDisplayUpdate(viewState, viewTarget))
+                return TA_VS_CONFLICT;
+            bool submitted = !captureFrame && TA_Video_EndR126(s->ppu);
+#if !defined(TA_NO_LOG) || !TA_NO_LOG
+            if (submitted)
+                gpuFrames++;
+            else
+                rgbFrames++;
+#endif
+            if (!submitted && !TA_Video_SubmitNative224Direct(s->ppu) && !TA_Video_SubmitActive224Direct(s->ppu)) {
+                if (!ppu_taCopyActive224(s->ppu, (uint8_t*)capture, sizeof capture))
+                    return TA_VS_CONFLICT;
+                presentCapture();
+            }
+            N7_ADD(partyVideo, 3);
+            N7_TICK(partyAudio);
+            snes_setSamples(s, audio, 800);
+            TA_Audio_Submit(audio);
+            N7_ADD(partyAudio, 4);
+        } else {
+            if (!partyDisplayUpdate(viewState, viewTarget))
+                return TA_VS_CONFLICT;
+            presentCapture();
+            memset(audio, 0, sizeof audio);
+            TA_Audio_Submit(audio);
+        }
+        error = partyPump();
+        if (error)
+            return error;
+#if !defined(TA_NO_LOG) || !TA_NO_LOG
+        uint32_t now = GetTickCount();
+        if ((uint32_t)(now - logAt) >= 5000u) {
+            unsigned long stats[4];
+            TA_Video_PartyStats(stats);
+            TA_Log(
+                "[TA R136 PARTY] players=%u frames=%u fps_x100=%lu sent=%lu backlog=%u lost=%u capture_every=%u\n",
+                ta_vs_party_count(party.members),
+                frame,
+                (unsigned long)((uint64_t)(frame - logFrames) * 100000u / (now - logAt)),
+                (unsigned long)game.sent,
+                game.outgoingCount,
+                (unsigned)lost,
+                captureInterval
+            );
+            TA_Log(
+                "[TA R136 COST] net_ms=%lu core_ms=%lu capture_encode_ms=%lu video_ms=%lu audio_ms=%lu\n",
+                coarse[0], coarse[1], coarse[2], coarse[3], coarse[4]
+            );
+            TA_Log(
+                "[TA R136 DISPLAY] gpu_frames=%u rgb_frames=%u captures=%u capture_core_ms=%lu gpu_core_ms=%lu peer_uploads=%lu names_uploads=%lu busy_skips=%lu copied_bytes=%lu\n",
+                gpuFrames, rgbFrames, captures, captureCoreMs, gpuCoreMs, stats[0], stats[1], stats[2], stats[3]
+            );
+            memset(coarse, 0, sizeof coarse);
+            logAt = now;
+            logFrames = frame;
+            gpuFrames = rgbFrames = captures = 0;
+            captureCoreMs = gpuCoreMs = 0;
+        }
+#endif
+    }
+}
+
+static int partyChatError;
+static bool partyChatWaiting;
+static uint32_t partyChatRoom;
+static uint64_t partyChatNonce;
+
+static int partyChatTick(void) {
+    int error = partyPump();
+    if (error) {
+        partyChatError = error;
+        return error;
+    }
+    return party.room != partyChatRoom || party.roomNonce != partyChatNonce ||
+        (!party.waiting && (partyChatWaiting || party.phase != 0))
+        ? 1
+        : 0;
+}
+
+static int partyLobbyConfirmTick(void) {
+    int error = partyPump();
+    return error ? error : party.waiting ? 0 : party.phase != 0 ? 1 : 0;
+}
+
+static void partyOpenChat(void) {
+    partyChatError = 0;
+    partyChatWaiting = party.waiting != 0;
+    partyChatRoom = party.room;
+    partyChatNonce = party.roomNonce;
+    taSocialLobbyMenu(partyChatTick, 2, party.room, party.roomNonce);
+}
+
+static void partyTouchSpeed(int y) {
+    menuTouchAction(36, y - 5, 54, 25, 0x40);
+    menuTouchAction(422, y - 5, 54, 25, 0x80);
+    ta_menu_text(screen, 40, y, "<", uiGold, 2);
+    ta_menu_text(screen, 458, y, ">", uiGold, 2);
+}
+
+static void runParty(const uint8_t* rom, unsigned bytes, uint32_t joinRoom = 0, int hostMode = -1) {
+    uint64_t nonce = 0;
+    XNetRandom((BYTE*)&nonce, sizeof nonce);
+    if (!nonce)
+        nonce = ta_cycle_counter() | 1;
+    if (!accountEnsure())
+        return;
+    bool verifyAccount = accountAuthenticated;
+    publicPartyBrowsing = false;
+    partyClose();
+    discardWarm();
+    TA_Video_SetLanOverlay(NULL, 0);
+    int error = ta_vs_udp_open(&partyTransport, 0);
+    if (error)
+        return;
+    TaVsIdentity id;
+    memset(&id, 0, sizeof id);
+    ta_rom_sha256(rom, bytes, id.rom);
+    static const uint8_t rules[] = "DINO_PARTY_V4_EGG_RANKS";
+    ta_rom_sha256(rules, sizeof rules - 1, id.rules);
+    ta_vs_party_init(&party, &id, nonce, profileCount ? savedProfiles[profileActive].name : "PLAYER", GetTickCount());
+    if (verifyAccount)
+        party.authState = 3;
+    memset(partyRemote, 0, sizeof partyRemote);
+    memset(partyPictures, 0, sizeof partyPictures);
+    memset(&partyDisplay, 0, sizeof partyDisplay);
+    if (joinRoom)
+        ta_vs_party_join(&party, joinRoom);
+    else if (hostMode >= 0)
+        ta_vs_party_host(&party, sharedSpeed, (unsigned)hostMode);
+    accountPartyEndpoint(&partyAddress, &partyPort);
+    TaMenuPad pad;
+    menuBegin(&pad);
+    unsigned choice = 0;
+    bool networkReady = false, automaticAttempted = false;
+    uint32_t networkOpened = GetTickCount();
+    for (;;) {
+        TaLobbyUiScope lobbyScope(partyLobbyConfirmTick);
+        unsigned pressed = menuRead(&pad);
+        if (pressed & 0x100) {
+            int status = 0;
+            bool leave = accountConfirmLeave("¿SALIR DE ESTE GRUPO O ESPERAR EN LA FILA?", partyLobbyConfirmTick, &status);
+            menuBegin(&pad);
+            if (status < 0) {
+                error = status;
+                break;
+            }
+            if (leave)
+                break;
+            continue;
+        }
+        XNADDR address;
+        memset(&address, 0, sizeof address);
+        DWORD flags = XNetGetTitleXnAddr(&address);
+        if (!networkReady &&
+            (flags & (XNET_GET_XNADDR_STATIC | XNET_GET_XNADDR_DHCP | XNET_GET_XNADDR_AUTO | XNET_GET_XNADDR_PPPOE)) &&
+            address.ina.s_addr) {
+            networkReady = true;
+            party.lastServer = GetTickCount();
+        }
+        if (!networkReady) {
+            if ((uint32_t)(GetTickCount() - networkOpened) > 30000u) {
+                error = -10060;
+                break;
+            }
+            accountFrame("PARTIDA EN LINEA", "OBTENIENDO DIRECCION DE RED");
+            accountFooter("B ATRAS", NULL);
+            continue;
+        }
+        if ((error = partyPump()) != 0) {
+            if (error == -10060 && !party.haveCookie && !automaticAttempted && (flags & XNET_GET_XNADDR_STATIC)) {
+                automaticAttempted = true;
+                ta_vs_udp_close(&partyTransport);
+                error = ta_vs_udp_open_dhcp(&partyTransport, 0);
+                if (error)
+                    break;
+                party.lastServer = networkOpened = GetTickCount();
+                party.requestSent = 0;
+                networkReady = false;
+                continue;
+            }
+            break;
+        }
+        if (party.haveCookie && party.authState == 3) {
+            uint8_t request[24];
+            for (unsigned k = 0; k < 8; k++)
+                request[7 - k] = (uint8_t)(nonce >> (k * 8));
+            memcpy(request + 8, party.cookie, 16);
+            if (!accountCall(TA_ACCOUNT_PARTY_TICKET, request, 24, "VERIFYING PARTY ACCOUNT") || accountLink.replyBytes != 78) {
+                error = -306;
+                break;
+            }
+            memcpy(party.authTicket, accountLink.reply + 2, 76);
+            party.authState = 1;
+            party.requestSent = 0;
+            party.lastServer = GetTickCount();
+            continue;
+        }
+        if (verifyAccount && party.authState == 2 && !party.authenticated) {
+            error = -306;
+            break;
+        }
+        if (party.room && (party.waiting || party.phase == 0) && (pressed & 4u)) {
+            partyOpenChat();
+            if (partyChatError) {
+                error = partyChatError;
+                break;
+            }
+            menuBegin(&pad);
+            continue;
+        }
+        if (party.waiting) {
+            accountFrame("JOINED PUBLIC PARTY", party.waiting == 3 ? "ROUND FINISHED - WAITING FOR LOBBY" : "MATCH IN PROGRESS - NEXT ROUND");
+            char waitText[64];
+            snprintf(waitText, sizeof waitText, "ROOM %06lu  QUEUE %u", (unsigned long)party.room, (unsigned)party.queuePosition);
+            ta_menu_text(screen, 44, 190, waitText, uiGold, 2);
+            ta_menu_text(screen, 44, 250, "CURRENT MATCH CONTINUES", uiText, 2);
+            accountRoomFooter(NULL, "NEXT LOBBY STARTS AFTER REMATCH VOTES");
+            continue;
+        }
+        if (partyReplayPending && party.phase == 0) {
+            if (!(party.flags & 1u)) {
+                party.flags |= 1u;
+                party.requestSent = 0;
+            }
+            if (party.self == party.host && ta_vs_party_count(party.present) >= 2u && party.ready == party.present && !party.start) {
+                party.start = 1;
+                party.requestSent = 0;
+            }
+        }
+        if (party.phase == 1) {
+            lobbyScope.suspend();
+            partyReplayPending = false;
+            error = partyLoad(rom, bytes);
+            if (error && party.cancelled && party.phase == 0) {
+                releaseGame();
+                TA_Video_SetPartyVisual(NULL);
+                error = 0;
+                menuBegin(&pad);
+                continue;
+            }
+            int result = error ? 0 : partyPlay();
+            if (result < 0)
+                error = result;
+            releaseGame();
+            TA_Video_SetPartyVisual(NULL);
+            if (error || result == 0)
+                break;
+            memset(partyRemote, 0, sizeof partyRemote);
+            memset(partyPictures, 0, sizeof partyPictures);
+            memset(&partyDisplay, 0, sizeof partyDisplay);
+            menuBegin(&pad);
+            continue;
+        }
+        /* A queued public join/create owns the connection until it completes.
+           A during the handshake must not replace it with the default AUTO row. */
+        if (!party.room && party.request) {
+            accountFrame("PARTIDA EN LINEA", party.request == TA_PARTY_JOIN ? "UNIENDOSE A SALA PUBLICA" : "CREANDO SALA PUBLICA");
+            accountFooter("B CANCELAR", party.haveCookie ? "ESPERANDO SALA" : "CONECTANDO A PARTIDA DE REVANCHA");
+            continue;
+        }
+        accountFrame(
+            "PARTIDA EN LINEA",
+            party.room
+                ? (party.ranked ? "PARTIDA CLASIFICATORIA - CUENTAS VERIFICADAS" : "CASUAL\n3 CUENTAS VERIFICADAS PARA CLASIFICAR")
+                : "3-4 CUENTAS VERIFICADAS OBTIENEN RANGOS DE GRUPO"
+        );
+        if (!party.room) {
+            unsigned total = party.roomCount + 3;
+            choice = menuMove(choice, total, pressed);
+            if (pressed & 1) {
+                if (choice == 0 || choice == 1)
+                    ta_vs_party_host(&party, sharedSpeed, choice);
+                else if (choice == total - 1)
+                    break;
+                else
+                    ta_vs_party_join(&party, party.rooms[choice - 2].id);
+            }
+            unsigned first = choice > 5 ? choice - 5 : 0;
+            for (unsigned row = 0; row < 6 && first + row < total; row++) {
+                unsigned i = first + row;
+                char label[64];
+                if (i < 2) {
+                    strcpy(label, i ? "ANFITRION OBJETIVO MANUAL" : "ANFITRION OBJETIVO AUTOMATICO");
+                } else if (i == total - 1) {
+                    strcpy(label, "BACK");
+                } else {
+                    TaPartyRoom* r = party.rooms + i - 2;
+                    snprintf(
+                        label,
+                        sizeof label,
+                        "%06lu %s %u/4 %s",
+                        (unsigned long)r->id,
+                        r->name,
+                        (unsigned)r->count,
+                        r->mode ? "OBJETIVO MANUAL" : "OBJETIVO AUTOMATICO"
+                    );
+                }
+                menuRow(160 + row * 36, label, choice == i, 2);
+            }
+            accountFooter("D-PAD NAVEGAR  A SELECCIONAR  B ATRAS", party.haveCookie ? "RELAY CONNECTED" : "CONNECTING TO PARTY RELAY");
+        } else {
+            partySpeedInput(pressed);
+            if (ta_lobby_ready_pressed(pressed)) {
+                party.flags ^= 1u;
+                party.requestSent = 0;
+            }
+            if (ta_lobby_party_can_start(party.phase, party.self, party.host, party.members, party.present, party.ready, party.flags, party.start, party.speedRequest)) {
+                party.start = 1;
+                party.requestSent = 0;
+            }
+            char text[64];
+            snprintf(
+                text,
+                sizeof text,
+                "SALA %06lu  %s  VELOCIDAD %u",
+                (unsigned long)party.room,
+                party.mode ? "OBJETIVO MANUAL" : "OBJETIVO AUTOMATICO",
+                (unsigned)party.speed
+            );
+            ta_vs_lan_text_box(screen, 96, 158, 320, 14, text, uiGold, 2);
+            partyTouchSpeed();
+            for (unsigned s = 0; s < 4; s++) {
+                snprintf(
+                    text,
+                    sizeof text,
+                    "%u %-8s %s%s",
+                    s + 1,
+                    party.members & (1u << s) ? party.names[s] : "LIBRE",
+                    party.ready & (1u << s) ? "LISTO" : "ESPERANDO",
+                    s == party.host ? " - ANFITRION" : ""
+                );
+                ta_menu_text(screen, 58, 185 + s * 40, text, s == party.self ? uiGold : uiText, 2);
+            }
+            if (party.mode) {
+                ta_menu_text(screen, 44, 345, "ELIJE QUIEN RECIBE TUS BLOQUES", uiGold, 2);
+                char hint[80];
+                snprintf(hint, sizeof hint, "CAMBIA CON LOS BOTONES R3 O %s", controlPhysical(TA_Controls_Get(0, 7)));
+                ta_menu_text(screen, 44, 366, hint, uiMuted, 2);
+            }
+            for (unsigned seat = 0; seat < 4; seat++) {
+                if (party.speedRequests[seat]) {
+                    snprintf(text, sizeof text, "VELOCIDAD %u?", party.speedRequests[seat]);
+                    ta_menu_text(screen, 350, 202 + seat * 40, text, uiGold, 2);
+                }
+            }
+            accountReadyFooter(
+                (party.flags & 1u) ? "LISTO" : "ESPERANDO",
+                party.self == party.host ? "L/R CAMBIAR VELOCIDAD" : "IZQ./DER. SOLICITAR VELOCIDAD",
+                true
+            );
+        }
+    }
+    partyClose();
+    leavePublic();
+    ta_vs_udp_close(&transport);
+    if (error) {
+        menuBegin(&pad);
+        for (;;) {
+            unsigned pressed = menuRead(&pad);
+            if (pressed & (1u | 0x100u))
+                break;
+            char detail[64];
+            snprintf(detail, sizeof detail, "ERROR DE PARTIDA %d", error);
+            caption(
+                error == -304
+                    ? "UPDATE PARTY RELAY TO V1.0.8"
+                    : error == -10060
+                        ? "PARTIDA EN GRUPO NO DISPONIBLE"
+                        : error == -302
+                            ? "SALA LLENA O CERRADA"
+                            : error == -303
+                                ? "LAS VERSIONES DEL JUEGO NO COINCIDEN"
+                                : error == -305
+                                    ? "LA CUENTA YA ESTA EN UN GRUPO"
+                                    : error == -306
+                                        ? "POR FAVOR, INICIA SESION DE NUEVO"
+                                        : "PARTIDA INTERRUMPIDA",
+                detail
+            );
+        }
+    }
+}

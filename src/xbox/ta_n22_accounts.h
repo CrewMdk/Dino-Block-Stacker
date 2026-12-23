@@ -1642,7 +1642,7 @@ static void accountControlsMenu(void) {
         }
 
         char title[48];
-        snprintf(title, sizeof title, "CONTROLES DEL JUEGO", player + 1);
+        snprintf(title, sizeof title, "CONTROLES DEL JUEGO %u", player + 1);
         accountFrame(title, "LOS BOTONES DEL MENU PERMACEN EN LAS TECLAS A/B");
 
         unsigned first = choice > 5 ? choice - 5 : 0;
