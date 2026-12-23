@@ -712,7 +712,7 @@ static void runParty(const uint8_t* rom, unsigned bytes, uint32_t joinRoom = 0, 
             accountFooter("D-PAD NAVEGAR  A SELECCIONAR  B ATRAS", party.haveCookie ? "RELAY CONNECTED" : "CONNECTING TO PARTY RELAY");
         } else {
             partySpeedInput(pressed);
-            if (ta_lobby_ready_pressed(pressed)) {
+            if (!(party.flags & 1u) && ta_lobby_ready_pressed(pressed)) {
                 party.flags ^= 1u;
                 party.requestSent = 0;
             }
