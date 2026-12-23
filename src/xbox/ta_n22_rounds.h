@@ -53,7 +53,7 @@ static void leavePublic(void) {
                 if (bytes<=0)break;
                 ta_vs_public_receive(&publicRoom, GetTickCount(), from, fp, packet, (size_t)bytes);
             }
-            caption("SALIENDO DE LA SALA", "CIERRE DE LA SESION EN EL SERVIDOR", true);
+            caption("SALIENDO DE LA SALA", "CERRANDO SESION EN EL SERVIDOR", true);
         }
         TA_Log("[TA N22 ROOM] leave_ack=%u room=%lu\n", publicRoom.leaveAck, (unsigned long)publicRoom.room);
     }
@@ -464,7 +464,7 @@ static int loadRomRound(const uint8_t*rom, unsigned bytes, int&error) {
         simulated++;
         uint32_t now=GetTickCount();
         if (!lastDraw||(uint32_t)(now-lastDraw)>=80) {
-            caption("PREPARARSE", "PREPARACION DE UNA TABLA NUEVA", true);
+            caption("PREPARARSE", "CREANDO UN TABLERO NUEVO", true);
             lastDraw=now;
         }
     }
@@ -798,7 +798,7 @@ static int playRomRound(int&error) {
                 break;
             }
             if (sourceReady)presentCapture();
-            else caption("PARTIDO FINALIZADO", "B VOLVER A LAN");
+            else caption("PARTIDO FINALIZADO", "B VOLVER A LOCAL");
 #endif
             memset(audio, 0, sizeof audio);
             TA_Audio_Submit(audio);
