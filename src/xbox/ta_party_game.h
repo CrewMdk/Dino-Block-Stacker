@@ -756,7 +756,7 @@ static void runParty(const uint8_t* rom, unsigned bytes, uint32_t joinRoom = 0, 
                 }
             }
             accountReadyFooter(
-                (party.flags & 1u) ? "LISTO" : "ESPERANDO",
+                (party.flags & 1u) ? "PREPARATE PARA JUGAR" : "A LISTO",
                 party.self == party.host ? "L/R CAMBIAR VELOCIDAD" : "IZQ./DER. SOLICITAR VELOCIDAD",
                 true
             );
