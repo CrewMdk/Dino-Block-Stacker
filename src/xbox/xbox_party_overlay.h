@@ -86,9 +86,9 @@ static void partyOverlay(void){
  dev->SetPixelShader(0);for(unsigned stage=1;stage<4;stage++){dev->SetTexture(stage,NULL);dev->SetTextureStageState(stage,D3DTSS_COLOROP,D3DTOP_DISABLE);}
  dev->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_SELECTARG1);dev->SetTextureStageState(0,D3DTSS_COLORARG1,D3DTA_TEXTURE);dev->SetTextureStageState(0,D3DTSS_ALPHAOP,D3DTOP_DISABLE);dev->SetVertexShader(FVF);
  partyBackdrop(layout);
- partyUpload(&partyNames,partyVisual->roster,512,0,96,partyVisual->rosterRevision,now,0,1,32);
- unsigned labelIndex=1;partyQuad(&partyNames,layout.label[0],96,8,partyVisual->self*8);
- for(unsigned seat=0;seat<4;seat++)if(seat!=partyVisual->self&&(partyVisual->members&(1u<<seat)))partyQuad(&partyNames,layout.label[labelIndex++],96,8,seat*8);
+ partyUpload(&partyNames,partyVisual->roster,512,0,128,partyVisual->rosterRevision,now,0,1,32);
+ unsigned labelIndex=1;partyQuad(&partyNames,layout.label[0],128,8,partyVisual->self*8);
+ for(unsigned seat=0;seat<4;seat++)if(seat!=partyVisual->self&&(partyVisual->members&(1u<<seat)))partyQuad(&partyNames,layout.label[labelIndex++],128,8,seat*8);
  /* Spread expensive copies across local frames. A slow/busy image does not
     consume the upload budget or prevent another opponent refreshing. */
  for(unsigned k=0;k<4;k++){unsigned s=(partyUploadTurn+k)%4;if(s==partyVisual->self||!(partyVisual->members&(1u<<s)))continue;
