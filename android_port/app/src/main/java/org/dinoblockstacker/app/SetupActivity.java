@@ -28,7 +28,7 @@ public final class SetupActivity extends MusicMenuActivity {
         TextView hint=new TextView(this);hint.setText("USB / Control Bluetooth: La cruceta o el joystick izquierdo sirven para moverse. | A selecciona | B regresa\nUsa CONTROLES en el menú del juego para reasignar las teclas.\nSalas, Cuentas, Clasificaciones y Partidas en LAN para Xbox, Android y Windows.\nEl primer inicio prepara los datos originales del juego una sola vez. No se incluye ninguna ROM.");hint.setTextColor(0xffbdc7d5);hint.setTextSize(14);hint.setGravity(Gravity.CENTER);hint.setPadding(0,10,0,0);box.addView(hint);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(box);setContentView(scroll);update();
     }
-    private void update(){boolean ready=new File(getFilesDir(),"tetris_attack.sfc").length()==1048576;play.setEnabled(ready);status.setText(ready?"Dino Block Stacker | ROM Listo":"Importa la ROM compatible de 1 MB sin encabezado para comenzar.");}
+    private void update(){boolean ready=new File(getFilesDir(),"tetris_attack.sfc").length()==1048576;play.setEnabled(ready);status.setText(ready?"ROM Listo":"Importa la ROM compatible de 1 MB sin encabezado para comenzar.");}
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request!=PICK_ROM||result!=RESULT_OK||data==null||data.getData()==null)return;Uri uri=data.getData();choose.setEnabled(false);play.setEnabled(false);status.setText("Comprobando tu ROM...");
         new Thread(()->{File temp=new File(getFilesDir(),"rom-import.tmp");String error=null;
             try(InputStream in=getContentResolver().openInputStream(uri);FileOutputStream out=new FileOutputStream(temp)){

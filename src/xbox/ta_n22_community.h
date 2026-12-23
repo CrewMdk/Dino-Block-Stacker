@@ -279,7 +279,7 @@ static bool communityChooseZone(char out[49], bool required) {
                 menuBegin(&pad);
                 continue;
             }
-            accountFrame("SELECCIONAR ZONA HORARIA", "SELECCIONAR UBICACION PARA UNA ZONA HORARIA\nPARA QUE LOS HORARIOS DE LOS EVENTOS COINCIDAN");
+            accountFrame("SELECCIONAR ZONA HORARIA", "PARA QUE LOS HORARIOS DE LOS EVENTOS COINCIDAN");
             unsigned first = selected > 5 ? selected - 5 : 0;
             for (unsigned r = 0; r < 6 && first + r < regionCount; r++) {
                 menuRow(160 + r * 36, regions[first + r], selected == first + r, 2);
@@ -297,7 +297,7 @@ static bool communityChooseZone(char out[49], bool required) {
                 } else {
                     uint8_t req[3] = {regionIds[region], 0, 0};
                     ta_community_w16(req + 1, page);
-                    if (!communityCall(1, req, 3, "LOADING LOCATIONS")) return false;
+                    if (!communityCall(1, req, 3, "CARGANDO UBICACIONES")) return false;
                     const uint8_t *b = accountLink.reply + 2;
                     unsigned n = accountLink.replyBytes - 2;
                     if (n < 3 || b[2] > 8 || n != 3u + b[2] * 48u) return false;
@@ -317,7 +317,7 @@ static bool communityChooseZone(char out[49], bool required) {
                 }
                 strcpy(accountNotice, "CHOOSE A CITY, NOT A FIXED UTC OFFSET");
             }
-            accountFrame("SELECT TIME ZONE", "LOCAL CLOCK CHANGES ARE AUTOMATIC");
+            accountFrame("SELECCIONAR ZONA HORARIA", "LOS CAMBIOS EN LA HORA LOCAL SON AUTOMÁTICOS");
             unsigned first = selected > 5 ? selected - 5 : 0;
             if (first < offset) first = offset;
             for (unsigned r = 0; r < 6 && first + r < offset + count; r++) {
@@ -336,7 +336,7 @@ static bool communityChooseZone(char out[49], bool required) {
             }
             communityBar(selected, 1, total, 158, 224);
         }
-        accountFooter("A SELECCIONAR  B ATRAS", "NO NEED TO CHANGE SUMMER / WINTER TIME");
+        accountFooter("A SELECCIONAR  B ATRAS", "NO HACE FALTA CAMBIAR LA HORA DE VERANO / INVIERNO");
     }
 }
 
@@ -354,7 +354,7 @@ static bool communityEnsure(void) {
 
 static bool communityDays(unsigned *mask) {
     static const char *days[] = {
-            "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY", "DONE",
+            "LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO", "GUARDAR",
     };
     unsigned selected = 0, value = *mask;
     TaMenuPad pad;
@@ -370,7 +370,7 @@ static bool communityDays(unsigned *mask) {
             }
             value ^= 1u << selected;
         }
-        accountFrame("DAYS OF THE WEEK", "SELECT DAYS - DONE SAVES THE SELECTION");
+        accountFrame("DÍAS DE LA SEMANA", "SELECCIONAR DÍAS");
         unsigned first = selected > 5 ? selected - 5 : 0;
         for (unsigned r = 0; r < 6 && first + r < 8; r++) {
             unsigned i = first + r;
@@ -378,7 +378,7 @@ static bool communityDays(unsigned *mask) {
             snprintf(s, sizeof s, "%s %s", i < 7 ? (value & (1u << i) ? "ON " : "OFF") : "", days[i]);
             menuRow(160 + r * 36, s, i == selected, 2);
         }
-        accountFooter("A TOGGLE / DONE  B CANCELAR", NULL);
+        accountFooter("A SELECCIONAR  B CANCELAR", NULL);
     }
 }
 
@@ -461,20 +461,20 @@ static bool communityDate(char out[17], const char *title, bool manual) {
             if (d > communityDaysInMonth(y, m)) d = communityDaysInMonth(y, m);
         }
         accountFrame(title,
-                                  manual ? "AJUSTA TU FECHA Y HORA LOCAL ACTUALES"
+                                  manual ? ""
                                                 : communityTwelve ? "12-HOUR TIME - SELECT AM OR PM"
                                                                                     : "24-HOUR TIME - SELECT DONE WHEN READY");
-        const char *labels[] = {"ANO", "MES", "DIA", "HORA", "MINUTO", "AM / PM", "HECHO"};
+        const char *labels[] = {"ANO", "MES", "DIA", "HORA", "MINUTO", "AM / PM", "GUARDAR"};
         unsigned vals[] = {y, m, d, communityTwelve ? (h % 12 ? h % 12 : 12) : h, minute};
         for (unsigned r = 0; r < count; r++) {
             char s[48];
             if (r < 5) snprintf(s, sizeof s, "%-8s %02u", labels[r], vals[r]);
             else if (communityTwelve && r == 5) snprintf(s, sizeof s, "AM / PM  %s", h < 12 ? "AM" : "PM");
-            else strcpy(s, "DONE");
+            else strcpy(s, "GUARDAR");
             menuRow(160 + r * 31, s, r == selected, 2);
         }
         accountFooter("IZQ. / DER. CAMBIAR  A SELECCIONAR",
-                                    manual ? "LA HORA MANUAL NO SE AJUSTA AL HORARIO DE VERANO"
+                                    manual ? "LA HORA MANUAL NO SE ACTUALIZA AL HORARIO DE VERANO"
                                                   : "B CANCELAR - NO SE USO RELOJ DEL DISPOSITIVO");
     }
 }
@@ -525,16 +525,16 @@ static bool communityTimeSetup(bool required) {
             }
             menuBegin(&pad);
         }
-        accountFrame("CONFIGURACION DEL TIEMPO", "SELECCIONAR UBICACION PARA UNA ZONA HORARIA\nPARA QUE LOS HORARIOS DE LOS EVENTOS COINCIDAN");
-        menuRow(174, "SELECT LOCATION (AUTOMATIC)", selected == 0, 2);
+        accountFrame("CONFIGURACION DEL TIEMPO", "PARA QUE LOS HORARIOS DE LOS EVENTOS COINCIDAN");
+        menuRow(174, "SELECCIONAR ZONA HORARIA", selected == 0, 2);
         menuRow(224, "AJUSTAR FECHA / HORA MANUALMENTE", selected == 1, 2);
         menuRow(274, communityTwelve ? "FORMATO DE HORA  12-HORA (AM / PM)" : "FORMATO DE HORA  24-HORA", selected == 2, 2);
         menuRow(324, "ATRAS", selected == 3, 2);
         communityText(42, 365, accountNotice, uiMuted);
         accountFooter("A SELECCIONAR  B ATRAS",
                                     ta_community_manual_zone(communitySelf.zone)
-                                            ? "TIEMPO MANUAL - ACTUALIZA CUANDO CAMBIEN EL HORARIO DE VERANO"
-                                            : "LA HORA SEGUN LA UBICACION SE AJUSTA AUTOMÁTICAMENTE");
+                                            ? "TIEMPO MANUAL - LA HORA NO SE ACTUALIZA AL HORARIO DE VERANO"
+                                            : "LA HORA SEGUN LA UBICACION SE AJUSTA AUTOMATICAMENTE");
     }
 }
 
@@ -665,10 +665,10 @@ static void communityMyProfileMenu(void) {
         }
         const char *items[] = {
                 "VER MI PERFIL PUBLICO",
-                "CONFIGURACION DE LA HORA",
+                "CONFIGURACION DEL TIEMPO",
                 "DIAS / HORARIOS HABITUALES EN LINEA",
-                "DISCORD USERNAME",
-                "ELIMINAR DISCORD USERNAME",
+                "DISCORD USUARIO",
+                "ELIMINAR USUARIO DE DISCORD",
                 "CAMBIAR / GESTIONAR PERFILES",
                 "ATRAS",
         };

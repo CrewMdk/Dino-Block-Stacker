@@ -523,7 +523,7 @@ static void showRoundResult(bool lost, bool inputReady, const char*winnerName) {
     menuTouchEnabled=inputReady;
     bool replay=lost&&peerLost&&!roundState.peerLeft&&!peerQuit;
     TA_Video_SetLanOverlay(NULL, 0);
-    accountFrame(replay?"REPETIR RONDA":lost?"PERDISTE":"GANASTE", replay?"CORONACION SIMULTANEA - SIN CAMBIO EN LA CALIFICACION":roundState.peerLeft?"EL OPONENTE SE SALIDO - SU RESULTADO SE MANTIENE":"TU SALA PERMANECE CONECTADA PARA REVANCHAS");
+    accountFrame(replay?"REPETIR RONDA":lost?"PERDISTE":"GANASTE", replay?"CORONACION SIMULTANEA - SIN CAMBIO EN LA CALIFICACION":roundState.peerLeft?"EL OPONENTE SE SALIDO - SU RESULTADO SE MANTIENE":"TU SALA PERMANECE CONECTADA PARA JUGAR OTRAS PARTIDAS");
     ta_result_banner(screen, replay?NULL:winnerName, 158, (uint32_t)GetTickCount());
     if (!replay&&publicMode&&accountAuthenticated) {
         char text[80];
@@ -540,11 +540,11 @@ static void showRoundResult(bool lost, bool inputReady, const char*winnerName) {
         ta_menu_text(screen, 44, 286, "EL OPONENTE ABANDONO LA SALA", uiGold, 2);
         menuRow(362, "VOLVIENDO COMO ANFITRION", true);
     } else {
-        menuRow(286, "PEDIR REVANCHA", resultChoice==0);
+        menuRow(286, "JUGAR OTRA VEZ", resultChoice==0);
         menuRow(324, "CAMBIAR DE PERSONAJE O VELOCIDAD", resultChoice==1);
         menuRow(362, "SALIR DE LA SALA", resultChoice==2);
     }
-    accountFooter(inputReady?(replay?"REPRODUCIENDO AUTOMATICAMENTE  B DEJAR":roundState.peerLeft?"A REABRIR SALA  B DEJAR":"D-PAD MOVER  A SELECCIONAR  B DEJAR"):"RESULTADOS - ENTRADA BLOQUEADA TEMPORALMENTE", replay?"MISMAS CONFIGURACIONES - GANADOR REQUERIDO":roundState.localVote?"REVANCHA SOLICITADA - ESPERANDO":roundState.peerVote?"EL OPONENTE QUIERE OTRA RONDA":"ELIGE TU PROXIMO ENCUENTRO");
+    accountFooter(inputReady?(replay?"INICIANDO AUTOMATICAMENTE  B DEJAR":roundState.peerLeft?"A REABRIR SALA  B DEJAR":"D-PAD MOVER  A SELECCIONAR  B DEJAR"):"RESULTADOS - ENTRADA BLOQUEADA TEMPORALMENTE", replay?"MISMAS CONFIGURACIONES - GANADOR REQUERIDO":roundState.localVote?"REVANCHA SOLICITADA - ESPERANDO":roundState.peerVote?"EL OPONENTE QUIERE OTRA RONDA":"ELIGE TU PROXIMO ENCUENTRO");
     menuTouchEnabled=true;
 }
 static void drainRoundControls(void) {

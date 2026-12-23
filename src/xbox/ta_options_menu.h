@@ -20,7 +20,7 @@ static void optionsVolumeMenu(){
  for(;;){unsigned pressed=menuRead(&pad);if(pressed&0x100)return;choice=menuMove(choice,5,pressed);
   if(choice<3&&(pressed&(1u|0xc0u))){int value=(int)TA_Options_Get(choice)+(pressed&0x40?-5:5);if(value<0)value=0;if(value>100)value=100;TA_Options_Set(choice,(unsigned)value);optionsCommit();}
   else if(pressed&1){if(choice==3){TA_Options_ResetVolume();optionsCommit();}else if(choice==4)return;}
-  accountFrame("OPCIONES DE VOLUMEN","IZQUIERDA/DERECHA O TOCA -/+ PARA AJUSTAR");
+  accountFrame("OPCIONES DE VOLUMEN","IZQ./DER. O TOCA -/+ PARA AJUSTAR");
   for(unsigned i=0;i<3;i++){unsigned y=164+i*53;char text[64];snprintf(text,sizeof text,"%u%%",TA_Options_Get(i));menuRow(y,labels[i],choice==i,2);ta_menu_text(screen,280,y,text,uiText,2);optionsAdjustRegion(i,y,choice);accountRect(58,y+21,260,4,0x00212b3c);accountRect(58,y+21,TA_Options_Get(i)*260/100,4,0x0067b8e8);}
   menuRow(329,"RESTABLECER VALORES PREDETERMINADOS",choice==3,2);menuRow(367,"ATRAS",choice==4,2);
   accountFooter("A AUMENTAR  B ATRAS",optionsSaveStatus());
@@ -32,10 +32,10 @@ static void optionsEditColors(){
   if(choice<6&&(pressed&0xc0u)){unsigned value=(TA_Options_Assignment(scheme,choice)+(pressed&0x40?5:1))%6;for(unsigned i=0;i<6;i++)if(TA_Options_Assignment(scheme,i)==value){TA_Options_Swap(choice,i);break;}picked=-1;optionsCommit();}
   if(pressed&1){if(choice<6){if(picked<0)picked=(int)choice;else{TA_Options_Swap((unsigned)picked,choice);picked=-1;optionsCommit();}}
    else if(choice<8){TA_Options_Rotate(choice==6?-1:1);picked=-1;optionsCommit();}else if(choice==8){TA_Options_ResetScheme();picked=-1;optionsCommit();}else return;}
-  char sub[80];snprintf(sub,sizeof sub,"%s - %s",TA_Options_SchemeName(scheme),picked<0?"ELIGE DOS PANELES PARA INTERCAMBIAR":"SELECCIONA EL OTRO PANEL");accountFrame("EDITAR COLORES DEL PANEL",sub);
+  char sub[80];snprintf(sub,sizeof sub,"%s - %s",TA_Options_SchemeName(scheme),picked<0?"ELIJE UN PANEL PARA INTERCAMBIAR":"SELECCIONA EL OTRO PANEL");accountFrame("EDITAR COLORES DEL PANEL",sub);
   unsigned first=choice>5?choice-5:0;
   for(unsigned row=0;row<6&&first+row<10;row++){unsigned i=first+row,y=161+row*37;char label[72];
-   if(i<6)snprintf(label,sizeof label,"%s%s",picked==(int)i?"> ":"",shapes[i]);else strcpy(label,i==6?"ROTAR COLORES A LA IZQUIERDA":i==7?"ROTAR COLORES A LA DERECHA":i==8?"RESTABLECER COLORES":"ATRAS");
+   if(i<6)snprintf(label,sizeof label,"%s%s",picked==(int)i?"> ":"",shapes[i]);else strcpy(label,i==6?"CAMBIAR COLORES HACIA ARRIBA":i==7?"CAMBIAR COLORES HACIA ABAJO":i==8?"RESTABLECER COLORES":"ATRAS");
    menuRow(y,i<6?"":label,i==choice,2);if(i<6){ta_vs_lan_text_box(screen,58,y,230,14,label,i==choice?uiGold:uiText,2);optionsChip(302,y-3,i,TA_Options_PreviewColor(scheme,i),26);optionsAdjustRegion(row,y,choice-first);}
   }
   accountFooter("A ELEGIR / CAMBIAR  B ATRAS",optionsSaved?"DESPLAZA PARA GIRAR / REINICIAR":optionsSaveStatus());
@@ -50,19 +50,19 @@ static void optionsColorMenu(){
    if(i<6)snprintf(label,sizeof label,"%s%s",TA_Options_Get(TA_OPT_SCHEME)==i?"* ":"",TA_Options_SchemeName(i));else strcpy(label,i==6?"EDITAR ESQUEMA ACTIVO":"ATRAS");menuRow(y,label,i==choice,2);
    if(i<6)for(unsigned b=0;b<6;b++)optionsChip(302+b*27,y-3,b,TA_Options_PreviewColor(i,b));
   }
-  accountFooter("A APLICAR / SELECCIONAR  B ATRAS",optionsSaved?"DESPLAZARSE PARA EDITAR Y VOLVER":optionsSaveStatus());
+  accountFooter("A SELECCIONAR  B ATRAS",optionsSaved?"DESPLAZARSE PARA EDITAR":optionsSaveStatus());
  }
 }
 #if defined(TA_PC)
 static void optionsGraphicsMenu(){
- static const char*names[]={"AUTOMATIC","OPENGL","DIRECT3D 11","DIRECT3D 12","SOFTWARE"};
+ static const char*names[]={"AUTOMATICO","OPENGL","DIRECT3D 11","DIRECT3D 12","SOFTWARE"};
  unsigned choice=TA_PC_RendererChoice();TaMenuPad pad;menuBegin(&pad);
  for(;;){unsigned pressed=menuRead(&pad);if(pressed&0x100)return;choice=menuMove(choice,6,pressed);
   if(pressed&1u){if(choice==5)return;TA_PC_SetRenderer(choice);}
   char sub[80];snprintf(sub,sizeof sub,"ACTUAL: %s",TA_PC_RendererName());accountFrame("OPCIONES DE GRAFICOS",sub);
   for(unsigned i=0;i<5;i++){char text[64];snprintf(text,sizeof text,"%s%s",TA_PC_RendererChoice()==i?"* ":"",names[i]);menuRow(165+i*37,text,choice==i,2);}
   menuRow(362,"ATRAS",choice==5,2);
-  unsigned status=TA_PC_RendererStatus();const char*note=status==1?"APPLYING GRAPHICS OPTION":status==3?"UNAVAILABLE - CURRENT KEPT":status==4?"APPLIED - SAVE FAILED":status==5?"LAUNCH OVERRIDE ACTIVE":status==6?"UNAVAILABLE - USING FALLBACK":TA_PC_RendererChoice()==0?"AUTO REMEMBERS STUTTER RECOVERY":"SAVED - AUTO RECOVERY OFF";
+  unsigned status=TA_PC_RendererStatus();const char*note=status==1?"APLICANDO OPCION DE GRÁFICOS":status==3?"NO DISPONIBLE - USANDO OPCION ACTUAL":status==4?"APLICADO - ERROR AL GUARDAR":status==5?"ANULACION DE LANZAMIENTO ACTIVA":status==6?"NO DISPONIBLE - USANDO OPCION ALTERNATIVA":TA_PC_RendererChoice()==0?"RECUPERACIÓN AUTOMATICA ACTIVADA":"RECUPERACIÓN AUTOMATICA DESACTIVADA";
   accountFooter("A APLICAR  B ATRAS",note);
  }
 }

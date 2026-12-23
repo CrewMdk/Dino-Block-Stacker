@@ -203,7 +203,7 @@ static void accountChatHint(int y) {
     for (unsigned row = 0; row < 7; row++) {
         accountRect(x + 122 + 10 - (int)(2 * widths[row]), y + (int)row * 2, (int)widths[row] * 2, 2, 0x00000000u);
     }
-    ta_vs_lan_text_box(screen, x + 136, y, 70, 14, "BUTTON", uiMuted, 2);
+    ta_vs_lan_text_box(screen, x + 136, y, 70, 14, "BOTON", uiMuted, 2);
     menuTouchAction(x - 4, ta_lobby_footer_top(y), 210, ta_lobby_footer_height(y), 4u);
 }
 
@@ -716,7 +716,7 @@ static bool accountEnsure(void) {
         }
         if (accountLastStatus != 3 && accountLastStatus != 5) return false;
     }
-    strcpy(accountNotice, "INICIE SESION PARA SER ANFITRION O UNIRSE");
+    strcpy(accountNotice, "INICIE SESION");
     accountProfileMenu();
     return accountAuthenticated && communityEnsure();
 }
@@ -825,7 +825,7 @@ static void accountDrawLadder(void) {
     ta_menu_text(screen, 36, 158, "POS", uiMuted, 2);
     ta_menu_text(screen, 108, 158, "JUGADOR", uiMuted, 2);
     ta_menu_text(screen, 272, 158, "RANGO", uiMuted, 2);
-    ta_menu_text(screen, TA_MENU_LADDER_RATING_X, 158, "CLASIFICACION", uiMuted, 2);
+    ta_menu_text(screen, TA_MENU_LADDER_RATING_X, 158, "PUNTOS", uiMuted, 2);
 
     if (ladderScroll.known && !ladderScroll.total) {
         ta_menu_text(screen, 44, 222, "TERMINA UNA PARTIDA PUBLICA PARA SUBIR DE NIVEL", uiText, 3);
@@ -878,7 +878,7 @@ static void accountDrawLadder(void) {
         snprintf(
             status,
             sizeof status,
-            "%u-%u OF %u%s",
+            "%u-%u DE %u%s",
             ladderScroll.total ? ladderScroll.first + 1 : 0,
             ladderScroll.first + TA_LADDER_VISIBLE < ladderScroll.total ? ladderScroll.first + TA_LADDER_VISIBLE : ladderScroll.total,
             ladderScroll.total,
@@ -926,8 +926,8 @@ static void accountLadderView(void) {
 
         accountLadderTick();
         accountFrame(
-            partyLadder ? "PARTY LEADERBOARD" : "1V1 LEADERBOARD",
-            partyLadder ? "3-4 PLAYERS - EGG RANKS" : "RANKED 1V1 - EGG RANKS"
+            partyLadder ? "FIESTA TABLA DE CLASIFICACIÓN" : "1V1 TABLA DE CLASIFICACIÓN",
+            partyLadder ? "3-4 PLAYERS - RANGOS" : "RANKED 1V1 - RANGOS"
         );
         accountDrawLadder();
 
@@ -1030,7 +1030,7 @@ static void taSocialLobbyMenu(int (*tick)(void), unsigned kind, uint32_t room, u
 static int accountBrowseRooms(void) {
     if (accountAuthenticated) accountDirectory();
     uint32_t directoryAt = GetTickCount();
-    strcpy(accountNotice, "LAS SALAS DE JUEGO ADMITEN JUGADORES EN ESPERA");
+    strcpy(accountNotice, "LAS SALAS ADMITEN JUGADORES EN ESPERA");
 
     uint32_t touchRoomList = 0;
     unsigned choice = 0;
@@ -1131,7 +1131,7 @@ static int accountBrowseRooms(void) {
             menuBegin(&pad);
         }
 
-        accountFrame("EXPLORAR SALAS", "SALAS PUBLICAS 1VS1 Y PARA 2-4 JUGADORES");
+        accountFrame("EXPLORAR SALAS", "SALAS 1VS1 Y PARA 2-4 JUGADORES");
         unsigned first = choice > 3 ? choice - 3 : 0;
 
         for (unsigned row = 0; row < 4 && first + row < count + 2; row++) {
@@ -1190,14 +1190,14 @@ static int accountBrowseRooms(void) {
             : selectedParty ? publicPartyDirectory.rooms[choice - legacyCount].id : 0;
 
         const char *status =
-            !accountAuthenticated ? "INICIE SESION PARA SER ANFITRION O UNIRSE"
+            !accountAuthenticated ? "INICIE SESION"
           : publicRoom.mode == TA_PUB_JOINING ? "UNIENDOSE A SALA 1VS1"
           : publicPartyDirectory.error == -304 ? "ACTUALIZAR EL RELEVO DE GRUPO A R140"
           : (publicPartyDirectory.error || (uint32_t)(now - publicPartyDirectory.lastServer) > 15000u) ? "RELEVO PARA 2-4 JUGADORES NO DISPONIBLE"
           : !publicPartyDirectory.haveCookie ? "COMPROBACION DE RELEVO PARA 2-4 JUGADORES"
           : accountNotice;
 
-        accountRoomFooter(choice < count ? "A UNIRSE" : choice == count ? "A ACTUALIZAR" : NULL, status);
+        accountRoomFooter(choice < count ? "A SELECCIONAR" : choice == count ? "A SELECCIONAR" : NULL, status);
     }
 }
 
@@ -1642,8 +1642,8 @@ static void accountControlsMenu(void) {
         }
 
         char title[48];
-        snprintf(title, sizeof title, "CONTROLES - JUGADOR %u", player + 1);
-        accountFrame(title, "CONTROLES DEL JUEGO - LOS BOTONES DEL MENU PERMANECEN EN LAS TECLAS A/B");
+        snprintf(title, sizeof title, "CONTROLES DEL JUEGO", player + 1);
+        accountFrame(title, "LOS BOTONES DEL MENU PERMACEN EN LAS TECLAS A/B");
 
         unsigned first = choice > 5 ? choice - 5 : 0;
         for (unsigned row = 0; row < 6 && first + row < 11; row++) {
