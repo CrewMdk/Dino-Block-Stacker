@@ -62,7 +62,7 @@ static void optionsGraphicsMenu(){
   char sub[80];snprintf(sub,sizeof sub,"ACTUAL: %s",TA_PC_RendererName());accountFrame("OPCIONES DE GRAFICOS",sub);
   for(unsigned i=0;i<5;i++){char text[64];snprintf(text,sizeof text,"%s%s",TA_PC_RendererChoice()==i?"* ":"",names[i]);menuRow(165+i*37,text,choice==i,2);}
   menuRow(362,"ATRAS",choice==5,2);
-  unsigned status=TA_PC_RendererStatus();const char*note=status==1?"APLICANDO OPCION DE GRÁFICOS":status==3?"NO DISPONIBLE - USANDO OPCION ACTUAL":status==4?"APLICADO - ERROR AL GUARDAR":status==5?"ANULACION DE LANZAMIENTO ACTIVA":status==6?"NO DISPONIBLE - USANDO OPCION ALTERNATIVA":TA_PC_RendererChoice()==0?"RECUPERACION AUTOMATICA ACTIVADA":"RECUPERACION AUTOMATICA DESACTIVADA";
+  unsigned status=TA_PC_RendererStatus();const char*note=status==1?"APLICANDO OPCION DE GRAFICOS":status==3?"NO DISPONIBLE - USANDO OPCION ACTUAL":status==4?"APLICADO - ERROR AL GUARDAR":status==5?"ANULACION DE LANZAMIENTO ACTIVA":status==6?"NO DISPONIBLE - USANDO OPCION ALTERNATIVA":TA_PC_RendererChoice()==0?"RECUPERACION AUTOMATICA ACTIVADA":"RECUPERACION AUTOMATICA DESACTIVADA";
   accountFooter("A SELECCIONAR  B ATRAS",note);
  }
 }

@@ -317,7 +317,7 @@ static bool communityChooseZone(char out[49], bool required) {
                 }
                 strcpy(accountNotice, "CHOOSE A CITY, NOT A FIXED UTC OFFSET");
             }
-            accountFrame("SELECCIONAR ZONA HORARIA", "LOS CAMBIOS EN LA HORA LOCAL SON AUTOMÁTICOS");
+            accountFrame("SELECCIONAR ZONA HORARIA", "LOS CAMBIOS EN LA HORA LOCAL SON AUTOMATICOS");
             unsigned first = selected > 5 ? selected - 5 : 0;
             if (first < offset) first = offset;
             for (unsigned r = 0; r < 6 && first + r < offset + count; r++) {
@@ -603,8 +603,8 @@ static void communityAvailability(void) {
         selected = menuMove(selected, 5, p);
         if (p & 1) {
             if (selected == 0) communityDays(&draft.days);
-            else if (selected == 1) communityTime("USUALMENTE EN LÍNEA DESDE", &draft.start);
-            else if (selected == 2) communityTime("USUALMENTE EN LÍNEA HASTA", &draft.finish);
+            else if (selected == 1) communityTime("USUALMENTE EN LINEA DESDE", &draft.start);
+            else if (selected == 2) communityTime("USUALMENTE EN LINEA HASTA", &draft.finish);
             else if (selected == 3) {
                 if (communitySaveProfile(&draft)) return;
             } else {
@@ -612,9 +612,9 @@ static void communityAvailability(void) {
             }
             menuBegin(&pad);
         }
-        accountFrame("HORARIOS USUALES EN LÍNEA", communityLocationName(draft.zone));
+        accountFrame("HORARIOS USUALES EN LINEA", communityLocationName(draft.zone));
         char s[80];
-        snprintf(s, sizeof s, "DÍAS  %s%s%s%s%s%s%s",
+        snprintf(s, sizeof s, "DIAS  %s%s%s%s%s%s%s",
                           draft.days & 1 ? "Lun " : "", draft.days & 2 ? "Mar " : "", draft.days & 4 ? "Mie " : "",
                           draft.days & 8 ? "Jue " : "", draft.days & 16 ? "Vie " : "", draft.days & 32 ? "Sab " : "",
                           draft.days & 64 ? "Dom " : "");

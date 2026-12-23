@@ -215,7 +215,7 @@ static void runParty(const uint8_t*rom,unsigned bytes,uint32_t joinRoom=0,int ho
   if(!party.room){unsigned total=party.roomCount+3;choice=menuMove(choice,total,pressed);
    if(pressed&1){if(choice==0||choice==1)ta_vs_party_host(&party,sharedSpeed,choice);else if(choice==total-1)break;else ta_vs_party_join(&party,party.rooms[choice-2].id);}
    unsigned first=choice>5?choice-5:0;for(unsigned row=0;row<6&&first+row<total;row++){unsigned i=first+row;char label[64];
-    if(i<2)strcpy(label,i?"ANFITRION OBJETIVO MANUAL":"ANFITRION OBJETIVO AUTOMÁTICO");else if(i==total-1)strcpy(label,"BACK");else{TaPartyRoom*r=party.rooms+i-2;snprintf(label,sizeof label,"%06lu %s %u/4 %s",(unsigned long)r->id,r->name,(unsigned)r->count,r->mode?"OBJETIVO MANUAL":"OBJETIVO AUTOMÁTICO");}menuRow(160+row*36,label,choice==i,2);}
+    if(i<2)strcpy(label,i?"ANFITRION OBJETIVO MANUAL":"ANFITRION OBJETIVO AUTOMATICO");else if(i==total-1)strcpy(label,"BACK");else{TaPartyRoom*r=party.rooms+i-2;snprintf(label,sizeof label,"%06lu %s %u/4 %s",(unsigned long)r->id,r->name,(unsigned)r->count,r->mode?"OBJETIVO MANUAL":"OBJETIVO AUTOMATICO");}menuRow(160+row*36,label,choice==i,2);}
    accountFooter("D-PAD NAVEGAR  A SELECCIONAR  B ATRAS",party.haveCookie?"RELAY CONNECTED":"CONNECTING TO PARTY RELAY");
   }else{
    partySpeedInput(pressed);if(ta_lobby_ready_pressed(pressed)){party.flags^=1u;party.requestSent=0;}
