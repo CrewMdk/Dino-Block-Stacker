@@ -777,7 +777,7 @@ static void runParty(const uint8_t* rom, unsigned bytes, uint32_t joinRoom = 0, 
                 error == -304
                     ? "ACTUALIZA PARTY RELAY A V1.0.8"
                     : error == -10060
-                        ? "PARTIDA EN GRUPO NO DISPONIBLE"
+                        ? "PARTIDA NO DISPONIBLE"
                         : error == -302
                             ? "SALA LLENA O CERRADA"
                             : error == -303
