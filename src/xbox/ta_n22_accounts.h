@@ -1441,7 +1441,7 @@ static bool accountSpeedMenu(unsigned *value) {
             return true;
         }
 
-        accountFrame("VELOCIDAD", "EL ANFITRION ESTABLECE LA MISMA VELOCIDAD PARA AMBOS.");
+        accountFrame("VELOCIDAD", "ESTABLECE LA MISMA VELOCIDAD PARA AMBOS.");
         unsigned first = choice > 5 ? choice - 5 : 0;
         for (unsigned row = 0; row < 6 && first + row < 10; row++) {
             unsigned i = first + row;
@@ -1452,7 +1452,7 @@ static bool accountSpeedMenu(unsigned *value) {
             if (i == choice) accountSelected(y - 6, 26);
             ta_menu_text(screen, 58, y, text, i == choice ? uiGold : uiText, 2);
         }
-        accountFooter("D-PAD NAVEGAR  A ELEGIR  B CANCELAR", NULL);
+        accountFooter("D-PAD NAVEGAR  A SELECCIONAR  B CANCELAR", NULL);
     }
 }
 
@@ -1535,7 +1535,7 @@ static void accountDrainReport(void) {
 }
 
 static void accountRenderOptions(bool ready) {
-    accountFrame(publicMode ? "VERSUS EN LINEA" : "VERSUS LOCAL", "SELECCIONA PERSONAJE Y LA VELOCIDAD");
+    accountFrame(publicMode ? "VERSUS EN LINEA" : "VERSUS LOCAL", lobby.role ? "CAMBIA TU PERSONAJE" : "CAMBIA TU PERSONAJE O LA VELOCIDAD");
     char text[32];
 
     menuTouchChoice(36, 154, 440, 88, 0, optionChoice == 0);
@@ -1555,7 +1555,7 @@ static void accountRenderOptions(bool ready) {
     ta_menu_text(screen, 58, 253, "VELOCIDAD", optionChoice == 1 ? uiGold : uiText, 2);
     snprintf(text, sizeof text, "%u", sharedSpeed);
     ta_menu_text(screen, 360, 253, text, uiGold, 5);
-    ta_menu_text(screen, 58, 275, lobby.role ? "EL ANFITRION ESTABLECE LA VELOCIDAD DE LA PARTIDA" : "SELECCIONAR LA VELOCIDAD DE LA PARTIDA", uiMuted, 2);
+    ta_menu_text(screen, 58, 275, lobby.role ? "EL ANFITRION ESTABLECE LA VELOCIDAD DE LA PARTIDA" : "CAMBIAR LA VELOCIDAD DE LA PARTIDA", uiMuted, 2);
 
     ta_n17_panel(36, 298, 440, 97);
     ta_menu_text(screen, 46, 307, publicMode && otherProfile.name[0] ? otherProfile.name : "ADVERSARIO", 0x00b5a1ff, 2);
